@@ -11,7 +11,7 @@ const maximumLineOctets = 75;
 const encoder = new TextEncoder();
 
 function escapeText(text: string): string {
-  return text.replaceAll('\\', '\\\\').replaceAll(';', '\;').replaceAll(',', '\\,');
+  return text.replaceAll('\\', '\\\\').replaceAll(';', '\\;').replaceAll(',', '\\,');
 }
 
 function foldLine(line: string): string {

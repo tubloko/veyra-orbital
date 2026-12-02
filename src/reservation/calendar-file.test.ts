@@ -57,7 +57,7 @@ describe('createCalendarFile', () => {
 
   it('escapes text that has a meaning in iCalendar', () => {
     const file = createCalendarFile({ ...baseDetails, cabinName: 'Wake, aft; "one"\\two' });
-    expect(file).toContain('Wake\\, aft\; "one"\\\\two');
+    expect(file).toContain('Wake\\, aft\\; "one"\\\\two');
   });
 
   it('folds lines longer than 75 octets and keeps the text intact', () => {
