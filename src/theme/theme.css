@@ -83,9 +83,11 @@
   --spacing-control: 3.25rem;
   --spacing-control-inline: 1.75rem;
   --spacing-arrow: 1rem;
+  --spacing-hero-top: clamp(6rem, 17svh, 13rem);
 
   --container-measure: 31em;
   --container-header: 68rem;
+  --container-hero: 60rem;
   --underline-offset-link: 0.4em;
 
   --radius-pill: 999px;
@@ -97,6 +99,11 @@
   --duration-slow: 900ms;
   --duration-sunrise: 3000ms;
   --duration-progress: 1800ms;
+  --duration-title-rise: 1100ms;
+  --delay-title-second-line: 140ms;
+  --delay-hero-lead: 520ms;
+  --delay-hero-actions: 680ms;
+  --delay-hero-count: 1500ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -105,11 +112,19 @@
 
   --animate-panel-rise: fade-rise var(--duration-base) var(--ease-out) both;
   --animate-progress-fill: progress-fill var(--duration-progress) var(--ease-in-out) both;
+  --animate-title-rise: title-rise var(--duration-title-rise) var(--ease-out) both;
+  --animate-hero-rise: fade-rise var(--duration-slow) var(--ease-out) both;
 
   @keyframes fade-rise {
     from {
       opacity: 0;
       transform: translateY(var(--distance-rise));
+    }
+  }
+
+  @keyframes title-rise {
+    from {
+      transform: translateY(108%);
     }
   }
 

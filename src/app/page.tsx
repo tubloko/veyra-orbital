@@ -1,9 +1,14 @@
+import { SiteHeader } from '@/components/site-header';
 import { mainContentId } from '@/config/navigation';
+import { Hero } from '@/sections/hero/hero';
 
 export default function HomePage() {
   return (
-    <main id={mainContentId}>
-      <h1>Veyra Orbital</h1>
-    </main>
+    <>
+      <SiteHeader />
+      <main id={mainContentId}>
+        <Hero />
+      </main>
+    </>
   );
 }
