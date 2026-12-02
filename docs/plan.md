@@ -1,6 +1,6 @@
 # Project plan
 
-Status: draft, waiting for approval.
+Status: approved on 2 December 2026.
 
 ## Goal
 
