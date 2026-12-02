@@ -45,6 +45,8 @@ Empty optional fields count as absent. The schema lives in `src/reservations/res
 2. If it exists, change nothing. Return the stored reservation when every submitted field is the same, otherwise report a conflict.
 3. If it was inserted, take one unit with a single conditional update that requires `available_units > 0`. When no row changes, roll back and report that the cabin is unavailable.
 
+The transaction sets a local `lock_timeout` of 5 seconds, below the client's query timeout. A client timeout alone does not stop the server from applying a statement. When the outcome of a commit is unknown, `submissionId` makes the retry safe.
+
 A mission that does not exist is a validation error on `missionId`, not a server error. The storing function receives the database and knows nothing about HTTP.
 
 **Responses.** All are sent with `Cache-Control: no-store`.
