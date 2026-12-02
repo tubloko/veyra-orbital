@@ -48,7 +48,7 @@ export function StationStage() {
         className="pointer-events-none absolute inset-y-0 right-0 z-1 hidden w-station-panel-scrim bg-linear-to-l from-night via-night/86 via-59% to-transparent opacity-0 group-data-[chosen=true]/stage:opacity-100 lg:block motion-full:transition-opacity motion-full:duration-base motion-full:ease-out"
       />
       <div className="relative z-2 mt-lg grid gap-md px-page-margin lg:pointer-events-none lg:mt-0 lg:mb-3xl lg:ml-page-margin lg:w-room-list lg:self-end lg:px-0">
-        <p role="status" className="text-hint text-bone-muted empty:hidden">
+        <p role="status" className="text-hint text-bone-muted empty:sr-only">
           {statusMessages[status]}
         </p>
         <RoomList chosenRoomId={chosenRoomId} onRoomChosen={toggleRoom} />
