@@ -4,6 +4,7 @@ import {
   advanceStationMotion,
   chooseRoom,
   createStationMotion,
+  isAcceptingInput,
   turnStation,
   type StationMotion,
 } from './station-motion';
@@ -81,6 +82,18 @@ describe('advanceStationMotion', () => {
     const frames = framesUntilStill(motion);
     expect(frames).toBeGreaterThan(20);
     expect(frames).toBeLessThan(120);
+  });
+});
+
+describe('isAcceptingInput', () => {
+  it('ignores the visitor until the approach has ended', () => {
+    const motion = createMotion({ isReducedMotion: false });
+    motion.approach = 0;
+    expect(isAcceptingInput(motion)).toBe(false);
+    motion.approach = 0.99;
+    expect(isAcceptingInput(motion)).toBe(false);
+    motion.approach = 1;
+    expect(isAcceptingInput(motion)).toBe(true);
   });
 });
 

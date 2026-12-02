@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react';
 import type { StationRoomId } from '@/config/station-rooms';
 import { stationMotion } from '@/theme/scene-motion';
-import { turnStation, type StationMotion } from './station-motion';
+import { isAcceptingInput, turnStation, type StationMotion } from './station-motion';
 
 type StationInputOptions = {
   viewport: HTMLElement;
@@ -62,7 +62,7 @@ export function useStationInput({
     }
 
     function handlePointerDown(event: PointerEvent) {
-      if (!event.isPrimary || event.button !== 0 || motion.approach < 1) {
+      if (!event.isPrimary || event.button !== 0 || !isAcceptingInput(motion)) {
         return;
       }
       drag.pointerId = event.pointerId;
@@ -77,7 +77,7 @@ export function useStationInput({
 
     function handlePointerMove(event: PointerEvent) {
       if (event.pointerId !== drag.pointerId) {
-        if (event.pointerType === 'mouse' && motion.approach >= 1) {
+        if (event.pointerType === 'mouse' && isAcceptingInput(motion)) {
           hover(findRoom(event.clientX, event.clientY));
         }
         return;
@@ -138,7 +138,7 @@ export function useStationInput({
 
     function handleKeyDown(event: KeyboardEvent) {
       const keyTurn = keyTurns[event.key];
-      if (keyTurn === undefined || event.target !== viewport || motion.approach < 1) {
+      if (keyTurn === undefined || event.target !== viewport || !isAcceptingInput(motion)) {
         return;
       }
       event.preventDefault();

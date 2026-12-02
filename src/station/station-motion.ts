@@ -61,6 +61,11 @@ export function createStationMotion(restingOrientation: Quaternion): StationMoti
   };
 }
 
+/* The model answers pointer and keys only once the visitor has finished approaching it. */
+export function isAcceptingInput(motion: StationMotion): boolean {
+  return motion.approach >= 1;
+}
+
 /* A drag turns the station at once; a key press eases there unless motion is reduced. */
 export function turnStation(
   motion: StationMotion,

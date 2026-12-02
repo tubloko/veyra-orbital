@@ -8,10 +8,10 @@ import { StationEnvironment } from './station-environment';
 import { StationLights } from './station-lights';
 import { chooseStationQuality } from './station-quality';
 import { StationRig } from './station-rig';
-
-export { prepareStationParts } from './station-rig';
 import { stationFieldOfViewDegrees } from './station-view';
 import { useViewportWidth } from './use-viewport-width';
+
+export { prepareStationParts } from './station-rig';
 
 type StationSceneProps = {
   viewport: HTMLElement;
@@ -23,6 +23,8 @@ type StationSceneProps = {
 
 // Far enough to see the station from the start of the approach, 2 kilometres out.
 const cameraSettings = { fov: stationFieldOfViewDegrees, near: 1, far: 1000 };
+// The canvas is created again each time the section returns; a slow frame keeps quality reduced.
+let hasSeenSlowFrame = false;
 // Measuring on scroll would update the canvas position and draw a frame on every scroll of the page.
 const measureOnResizeOnly = { scroll: false };
 
@@ -39,7 +41,7 @@ export function StationScene({
   onFirstFrame,
 }: StationSceneProps) {
   const viewportWidth = useViewportWidth();
-  const [hasSlowFrame, setHasSlowFrame] = useState(false);
+  const [hasSlowFrame, setHasSlowFrame] = useState(hasSeenSlowFrame);
   const [isRendererReady, setIsRendererReady] = useState(false);
   const quality = chooseStationQuality({ viewportWidth, hasSlowFrame });
   const isFullQuality = quality === 'full';
@@ -63,7 +65,10 @@ export function StationScene({
             isReducedMotion={isReducedMotion}
             onRoomChosen={onRoomChosen}
             onFirstFrame={onFirstFrame}
-            onSlowFrame={() => setHasSlowFrame(true)}
+            onSlowFrame={() => {
+              hasSeenSlowFrame = true;
+              setHasSlowFrame(true);
+            }}
           />
         </>
       ) : null}
