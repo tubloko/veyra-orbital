@@ -15,12 +15,7 @@ void main() {
 
 export function createHorizonFragmentShader(octaveCount: number): string {
   return `
-// Some mobile GPUs have no high precision in fragment shaders.
-#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
-#else
-precision mediump float;
-#endif
 
 uniform vec2 viewportSize;
 uniform vec2 limbCenter;

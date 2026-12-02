@@ -70,16 +70,26 @@ type ContextListeners = {
 };
 
 /*
- * Returns null when the browser cannot give the canvas a WebGL context. After a lost context
- * the renderer skips frames until the browser restores it, then calls onContextRestored so
- * the owner can draw again.
+ * Returns null when the browser cannot give the canvas a WebGL context, or when its fragment
+ * shaders have no high precision: the noise and grain overflow at medium precision and the
+ * horizon would be mostly invalid colours, so the static fallback is better. After a lost
+ * context the renderer skips frames until the browser restores it, then calls
+ * onContextRestored so the owner can draw again.
  */
 export function createHorizonRenderer(
   canvas: HTMLCanvasElement,
   listeners: ContextListeners,
 ): HorizonRenderer | null {
   const context = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false });
-  return context === null ? null : bindRenderer(canvas, context, listeners);
+  if (context === null) {
+    return null;
+  }
+  const highFloat = context.getShaderPrecisionFormat(context.FRAGMENT_SHADER, context.HIGH_FLOAT);
+  if (highFloat?.precision === 0) {
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return null;
+  }
+  return bindRenderer(canvas, context, listeners);
 }
 
 function bindRenderer(
