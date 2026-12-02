@@ -2,6 +2,52 @@
 
 Launch website for a fictional company that sells week-long stays on a private space station. The site is meant to feel premium, calm and cinematic.
 
+**Live:** <https://veyra-orbital-kappa.vercel.app>
+
+The idea is one line of light: the station circles the Earth sixteen times a day, so a week holds 112 sunrises. The only image on the site is the edge of the Earth at sunrise, drawn by a shader, and time is counted in sunrises. The approved design is in [docs/design/direction.md](docs/design/direction.md), with the prototype it came from in `docs/design/prototype/`.
+
+## What is on the site
+
+- **Hero**: the sunrise over the limb, rendered live in WebGL, with the text never waiting for it
+- **Journey**: a pinned, scroll-scrubbed climb from launch to orbit, and the return at the end of the page
+- **Interactive station**: a procedural 3D model you can turn by drag, touch or keyboard; choosing a cabin shows its window and leads into the reservation
+- **Station rows, mission tiers, FAQ and footer**
+- **Reservation flow** at `/reserve`: departure, cabin, guest details and confirmation, stored through our own API in PostgreSQL
+
+Every moment has a reduced-motion equivalent, works without WebGL, and is usable by keyboard. The home page never holds more than one live WebGL context.
+
+## Stack
+
+| Concern             | Choice                                                                 | Why                                                                                               |
+| ------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Application and API | Next.js 16 on the Node.js runtime, React 19, TypeScript in strict mode | One deployable for pages and API, server rendering for the first paint                            |
+| Styling             | Tailwind CSS 4 with one theme                                          | Every colour, size, easing and duration is a token; Tailwind's defaults are removed               |
+| Horizon             | Plain WebGL and one fragment shader                                    | Starts before any 3D library, costs about 1 ms a frame on a laptop GPU                            |
+| Station             | Three.js with React Three Fiber                                        | Loaded only when the section is near and the hero sunrise has finished                            |
+| Forms               | React Hook Form with Zod                                               | The same schema validates in the browser and on the server                                        |
+| Database            | PostgreSQL 18 on Neon, Drizzle ORM, `pg`                               | A cabin is taken with one conditional update inside a transaction with time limits                |
+| Tests               | Vitest with PGlite, Playwright                                         | Database logic is tested against real PostgreSQL in memory; one browser test covers the main path |
+| Delivery            | GitHub Actions, Vercel (`cle1`, next to the database in `us-east-2`)   | Every push to `main` is checked and deployed                                                      |
+
+## Architecture
+
+```text
+src/
+  app/            routes: home, /reserve, /api/missions, /api/reservations
+  sections/       page sections: hero, journey, station rows, missions, faq, footer
+  station/        the interactive 3D station
+  horizon/        shader, live canvas and shared stills used by every horizon on the site
+  reservation/    the reservation flow in the browser
+  reservations/   validation schema (shared) and storing a reservation (server)
+  missions/       reading missions and availability
+  db/             schema, connection pool, environment, test database
+  components/     shared interface components
+  theme/          design tokens, fonts, scene colours and motion constants
+  config/         copy and domain data: cabins, missions, tiers, FAQ
+```
+
+The browser and the server share one Zod schema for a reservation. The server stores it in one transaction: insert unless the submission already exists, then take a unit with `available_units > 0`, or roll back. Lock and transaction time limits are enforced by PostgreSQL itself, so a stuck request can never leave a reservation without a unit.
+
 ## Requirements
 
 - Node.js 24 (see `.node-version`)
@@ -93,8 +139,32 @@ Responses and server logs never contain guest details. Database errors are logge
 | `pnpm db:generate`  | Generate a migration from the schema                          |
 | `pnpm db:migrate`   | Apply migrations to the database                              |
 | `pnpm db:seed`      | Add missing missions and cabin availability                   |
+| `pnpm test:e2e`     | Migrate, seed, build and start, then run the browser test     |
 
-Continuous integration runs the same checks and the production build on every push to `main` and every pull request.
+Continuous integration runs the same checks and the production build on every push to `main` and every pull request, and the browser test in a separate job against a PostgreSQL service.
+
+## End-to-end test
+
+`e2e/reserve-cabin.spec.ts` opens the home page, follows "Reserve a week", chooses a departure and a cabin, fills the details and checks that a reference is shown. Run it against a throwaway database:
+
+```sh
+docker run -d --name veyra-e2e -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=veyra -p 55432:5432 postgres:18
+DATABASE_URL=postgres://postgres:postgres@localhost:55432/veyra \
+DATABASE_URL_UNPOOLED=postgres://postgres:postgres@localhost:55432/veyra \
+pnpm test:e2e
+```
+
+## Deployment
+
+The project is deployed on Vercel from the GitHub repository; every push to `main` goes to production. Functions run in `cle1` (see `vercel.json`), next to the Neon database in `us-east-2`. `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are stored in Vercel as secrets for the production environment. Migrations are applied with `pnpm db:migrate` before code that needs them is deployed.
+
+## Known limitations
+
+- There is no way to edit, cancel or list reservations, and no emails are sent.
+- Seeded availability is small on purpose, so sold-out states are visible; the seed never restores units that have been used.
+- GPUs without high-precision fragment shaders, mostly older phones, show the static horizon instead of the live one.
+- Performance was measured on a laptop with throttling, not on a range of real phones.
+- The legal links in the footer are placeholders.
 
 ## Documents
 
