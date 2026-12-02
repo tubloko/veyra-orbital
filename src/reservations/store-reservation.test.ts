@@ -201,4 +201,17 @@ describe('storeReservation', () => {
     const observed = await database.execute(sql`select * from observed_limits`);
     expect(observed.rows).toEqual([{ lock_timeout: '5s', transaction_timeout: '8s' }]);
   });
+
+  it('reports a cabin without a row for the mission as unavailable and stores nothing', async () => {
+    await database
+      .delete(missionCabinsTable)
+      .where(
+        and(eq(missionCabinsTable.missionId, 'vo-02'), eq(missionCabinsTable.cabinId, 'pair')),
+      );
+
+    const result = await storeReservation(database, createDetails());
+
+    expect(result).toEqual({ status: 'cabin_unavailable' });
+    expect(await database.select().from(reservationsTable)).toHaveLength(0);
+  });
 });
