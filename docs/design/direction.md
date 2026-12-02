@@ -120,7 +120,7 @@ Smooth anchor scrolling is on only with full motion.
 | -------- | --------- | ---------------------------------------------------------- | ----------------------- |
 | Resident | `112`     | The week: own cabin, the table, the cupola                 | $2.8 million per guest  |
 | Walker   | `111 + 1` | Resident plus a 40-minute tethered walk timed to a sunrise | $4.1 million per guest  |
-| Charter  | `112 × 7` | All four cabins and all seven places on one mission        | $21 million per mission |
+| Charter  | `112 × 6` | All four cabins and all six places on one mission          | $21 million per mission |
 
 **FAQ.** Two columns from 1024 px: `display-2` title left (5), a hairline disclosure list right (7) using the tier row behaviour. **Footer.** One hairline, wordmark, "Sunrise 112, then home.", legal links in `bone-muted`.
 

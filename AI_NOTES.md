@@ -55,3 +55,7 @@ The lead session started two implementing agents in automatically created git wo
 ### A fix that made things worse (task 04)
 
 The first review noted that phones without high-precision fragment shaders could not compile the horizon shader. The implementing agent added a medium-precision fallback, and on its own laptop the result looked identical, because that GPU runs medium precision at full precision anyway. The reviewing agent simulated the shader with every operation rounded to 16-bit floats: the noise hash overflowed to infinity, every cloud sample became NaN and most of a phone screen would have been drawn in a broken colour. Before the "fix", those phones had shown the approved static horizon. The final change treats such GPUs as having no WebGL, so they get the static horizon again. The lesson for this project: a check that cannot reproduce the target condition does not verify a fix for it.
+
+### A number nobody checked (task 09)
+
+The design agent wrote that a charter takes "all four cabins and all seven places", shown as `112 × 7`. The cabins it had defined itself hold one, one, two and two guests: six. The implementing agent copied the copy faithfully. The reviewing agent, asked to read the page as a sceptical buyer, added the berths up and caught it. The direction and the page now say six.
