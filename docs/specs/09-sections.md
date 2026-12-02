@@ -20,7 +20,7 @@ The rest of the landing page between the interactive station and the end: what l
 
 Layout, behaviour and copy rules come from `docs/design/direction.md`: section 7 for each block, section 8 for the voice. The tiers in `docs/design/prototype/index.html` are the visual reference for the tier rows. Use `SectionHeader`, `Reveal`, `Tally`, `DisclosureList`, the buttons and links from task 03, and `HorizonStill` with the station-row presets from task 04.
 
-**Station rows.** Three full-width rows as the direction describes. "The day" covers The Table, The Cupola and the tethered walk.
+**Station rows.** Three full-width rows as the direction describes. "The day" covers The Table, The Cupola and the tethered walk. "The view" must not use the daylight Cupola still: lit clouds look procedural and break the warm "one line of light" look. Redefine the `stationRowView` preset as a 16:9 reframing of the station backdrop view, with grazing light on the limb and the sun outside the frame, and keep it visibly different from "Your cabin". The preset name and the `HorizonStill` interface stay as they are; the round Cupola window in the station keeps its daylight view.
 
 **Tiers.** Resident, Walker and Charter with the numerals, summaries and prices from the direction, one open at a time, Walker open by default as in the prototype. The open row's action links to `/reserve`. Prices are "from" prices and nothing can be bought here.
 
