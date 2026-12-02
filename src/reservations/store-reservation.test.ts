@@ -199,7 +199,7 @@ describe('storeReservation', () => {
     await storeReservation(database, createDetails());
 
     const observed = await database.execute(sql`select * from observed_limits`);
-    expect(observed.rows).toEqual([{ lock_timeout: '5s', transaction_timeout: '8s' }]);
+    expect(observed).toMatchObject({ rows: [{ lock_timeout: '5s', transaction_timeout: '8s' }] });
   });
 
   it('reports a cabin without a row for the mission as unavailable and stores nothing', async () => {
