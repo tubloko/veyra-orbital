@@ -65,11 +65,12 @@ describe('orientationFacingRoom', () => {
 
   it('takes the shortest turn from where the station is', () => {
     const current = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 0.3);
-    const outward = new Vector3(0.52, 0.2, 0.83)
-      .normalize()
-      .applyQuaternion(current.clone().invert());
+    const awayFromViewer = new Vector3(1, -0.4, 0).cross(focusDirection).normalize();
+    const outwardNow = focusDirection.clone().applyAxisAngle(awayFromViewer, 0.5);
+    const outward = outwardNow.applyQuaternion(current.clone().invert());
     const facing = orientationFacingRoom(current, outward);
-    expect(facing.angleTo(current)).toBeCloseTo(0);
+    expect(facing.angleTo(current)).toBeCloseTo(0.5);
+    expect(outward.clone().applyQuaternion(facing).distanceTo(focusDirection)).toBeCloseTo(0);
   });
 });
 

@@ -105,8 +105,8 @@ export function advanceStationMotion(
     isMoving = true;
   }
 
+  motion.orientation.slerp(motion.targetOrientation, amount);
   if (motion.orientation.angleTo(motion.targetOrientation) > settledAngle) {
-    motion.orientation.slerp(motion.targetOrientation, amount);
     isMoving = true;
   } else {
     motion.orientation.copy(motion.targetOrientation);
