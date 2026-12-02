@@ -26,6 +26,7 @@ const eslintConfig = defineConfig([
           replacements: {
             props: false,
             ref: false,
+            refs: false,
             params: false,
             env: false,
           },
