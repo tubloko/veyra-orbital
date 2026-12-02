@@ -6,6 +6,7 @@ type JourneyPosition = {
   climb: number;
   altitudeKilometres: number;
   captionVisibility: readonly number[];
+  isFirstSunriseLit: boolean;
 };
 
 type JourneyHorizonInput = {
@@ -21,6 +22,7 @@ const captionWindows = [
   [0.7, 1],
 ] as const;
 const captionFadeHalfWidth = 0.04;
+const firstSunriseAfterProgress = 0.93;
 const groundCurvature = 1 / 70;
 
 function captionVisibilityAt(progress: number, appearsAt: number, leavesAt: number): number {
@@ -43,6 +45,7 @@ export function mapJourneyProgress(progress: number): JourneyPosition {
     captionVisibility: captionWindows.map(([appearsAt, leavesAt]) =>
       captionVisibilityAt(progress, appearsAt, leavesAt),
     ),
+    isFirstSunriseLit: progress > firstSunriseAfterProgress,
   };
 }
 

@@ -3,6 +3,8 @@ import { mainContentId } from '@/config/navigation';
 import { Faq } from '@/sections/faq/faq';
 import { SiteFooter } from '@/sections/footer/site-footer';
 import { Hero } from '@/sections/hero/hero';
+import { Journey } from '@/sections/journey/journey';
+import { JourneyReturn } from '@/sections/journey/journey-return';
 import { Missions } from '@/sections/missions/missions';
 import { StationRows } from '@/sections/station-rows/station-rows';
 
@@ -12,6 +14,7 @@ export default function HomePage() {
       <SiteHeader />
       <main id={mainContentId}>
         <Hero />
+        <Journey />
         <div className="mt-section-gap">
           <StationRows />
         </div>
@@ -20,6 +23,9 @@ export default function HomePage() {
         </div>
         <div className="mt-section-gap">
           <Faq />
+        </div>
+        <div className="mt-section-gap">
+          <JourneyReturn />
         </div>
       </main>
       <div className="mt-section-gap">

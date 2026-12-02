@@ -39,6 +39,13 @@ describe('mapJourneyProgress', () => {
     expectVisibility(1, [0, 0, 1]);
   });
 
+  it('lights the first sunrise only after 93% of the section', () => {
+    expect(mapJourneyProgress(0.5).isFirstSunriseLit).toBe(false);
+    expect(mapJourneyProgress(0.93).isFirstSunriseLit).toBe(false);
+    expect(mapJourneyProgress(0.94).isFirstSunriseLit).toBe(true);
+    expect(mapJourneyProgress(1).isFirstSunriseLit).toBe(true);
+  });
+
   it('cross-fades a caption around its edges', () => {
     const [leaving] = mapJourneyProgress(0.27).captionVisibility;
 
