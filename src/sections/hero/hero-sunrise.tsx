@@ -5,7 +5,11 @@ import { Tally } from '@/components/tally';
 import { heroCopy } from '@/config/hero';
 import type { HorizonFrame } from '@/horizon/horizon-canvas';
 import { HorizonCanvas } from '@/horizon/horizon-canvas';
-import { describeHeroHorizon, describeHeroSunrise } from '@/horizon/hero-sunrise';
+import {
+  describeHeroHorizon,
+  describeHeroSunrise,
+  heroSunriseStartMark,
+} from '@/horizon/hero-sunrise';
 import { clamp } from '@/horizon/horizon-math';
 import { usePrefersReducedMotion } from '@/motion/use-prefers-reduced-motion';
 import { readThemeDuration } from '@/theme/read-theme-token';
@@ -45,6 +49,7 @@ export function HeroSunrise({ countClassName }: HeroSunriseProps) {
 
   function startSunrise(millisecondsUntilFirstSunrise: number) {
     hasSunriseStartedRef.current = true;
+    performance.mark(heroSunriseStartMark);
     if (millisecondsUntilFirstSunrise === 0 || hasEntranceBegun(countRef.current)) {
       return;
     }

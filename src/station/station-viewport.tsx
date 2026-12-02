@@ -7,6 +7,7 @@ import type { StationRoomId } from '@/config/station-rooms';
 import { HorizonFallback } from '@/horizon/horizon-fallback';
 import { HorizonStill } from '@/horizon/horizon-still';
 import { usePrefersReducedMotion } from '@/motion/use-prefers-reduced-motion';
+import { waitForHeroSunrise } from './wait-for-hero-sunrise';
 
 type StationViewportProps = {
   chosenRoomId: StationRoomId | null;
@@ -55,9 +56,10 @@ function canUseWebGl2(): boolean {
 /*
  * The model's code loads once the stage is within one viewport of the screen. While the page has
  * not been scrolled and the stage is still below the fold, loading waits for the first scroll,
- * so neither the 3D code nor the horizon still behind the model competes with the hero's first
- * paint and sunrise; until then the static horizon stands in for the still. The model's WebGL
- * context is created only once the stage is on screen, so it never runs beside the scenes above.
+ * and it always waits for the hero's sunrise to end, so neither the 3D code nor the horizon still
+ * behind the model competes with the hero; until then the static horizon stands in for the
+ * still. The model's WebGL context is created only once the stage is on screen, so it never
+ * runs beside the scenes above it.
  */
 export function StationViewport({
   chosenRoomId,
@@ -74,6 +76,25 @@ export function StationViewport({
       return;
     }
     let isNear = false;
+    let isCancelled = false;
+
+    async function load() {
+      await waitForHeroSunrise();
+      if (isCancelled) {
+        return;
+      }
+      if (!canUseWebGl2()) {
+        onStatusChange('unavailable');
+        return;
+      }
+      onStatusChange('loading');
+      try {
+        await loadStationScene();
+      } catch (error) {
+        reportError(error);
+        onStatusChange('unavailable');
+      }
+    }
 
     function loadWhenWanted() {
       if (!isNear || viewport === null) {
@@ -84,15 +105,7 @@ export function StationViewport({
         return;
       }
       stopWatching();
-      if (!canUseWebGl2()) {
-        onStatusChange('unavailable');
-        return;
-      }
-      onStatusChange('loading');
-      loadStationScene().catch((error: unknown) => {
-        reportError(error);
-        onStatusChange('unavailable');
-      });
+      void load();
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -107,7 +120,10 @@ export function StationViewport({
 
     observer.observe(viewport);
     window.addEventListener('scroll', loadWhenWanted, { passive: true });
-    return stopWatching;
+    return () => {
+      isCancelled = true;
+      stopWatching();
+    };
   }, [viewport, onStatusChange]);
 
   useEffect(() => {
