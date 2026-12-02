@@ -27,6 +27,7 @@ const progressSchema = z.object({
   cabinId: z.enum(cabins.map(({ id }) => id)).optional(),
   guest: guestDraftSchema.optional(),
   submissionId: z.uuid().optional(),
+  isSubmissionReceived: z.boolean().optional(),
   confirmation: confirmationSchema.optional(),
 });
 

@@ -24,6 +24,7 @@ import {
   canStartSubmission,
   chooseSubmissionId,
   planAfterOutcome,
+  restoreSubmissionState,
   type SubmissionPhase,
 } from './submission-plan';
 import { submitReservation } from './submit-reservation';
@@ -85,13 +86,14 @@ export function StepGuests({
   const { errors } = formState;
   const guestCount = useWatch({ control, name: 'guestCount' });
 
-  const [phase, setPhase] = useState<SubmissionPhase>('idle');
-  const [message, setMessage] = useState<string>();
+  const [restoredState] = useState(() => restoreSubmissionState(progress.isSubmissionReceived));
+  const [phase, setPhase] = useState<SubmissionPhase>(restoredState.phase);
+  const [message, setMessage] = useState(restoredState.message);
   const isSubmittingReference = useRef(false);
   const submitButtonReference = useRef<HTMLButtonElement>(null);
   const messageReference = useRef<HTMLParagraphElement>(null);
   const focusTargetReference = useRef<FocusTarget>('button');
-  const previousPhaseReference = useRef<SubmissionPhase>('idle');
+  const previousPhaseReference = useRef<SubmissionPhase>(restoredState.phase);
   const isSubmitting = phase === 'submitting';
   const isLocked = isSubmitting || phase === 'received';
 
@@ -166,6 +168,7 @@ export function StepGuests({
         return;
       case 'received':
         focusTargetReference.current = 'message';
+        updateProgress((current) => ({ ...current, isSubmissionReceived: true }));
         setMessage(plan.message);
         setPhase('received');
         return;

@@ -59,6 +59,7 @@ export function ReservationFlow() {
   }>();
   const cameFromCabinReference = useRef(false);
   const shouldFocusTitleReference = useRef(false);
+  const [hasRetriedMissions, setHasRetriedMissions] = useState(false);
 
   useEffect(() => {
     if (!isClient) {
@@ -123,6 +124,7 @@ export function ReservationFlow() {
 
   function retryMissions() {
     shouldFocusTitleReference.current = true;
+    setHasRetriedMissions(true);
     reloadMissions();
   }
 
@@ -153,7 +155,13 @@ export function ReservationFlow() {
       return <StepConfirmation confirmation={progress.confirmation} />;
     }
     if (missionsState.status !== 'ready') {
-      return <MissionsStatus status={missionsState.status} onRetry={retryMissions} />;
+      return (
+        <MissionsStatus
+          status={missionsState.status}
+          focusOnFailure={hasRetriedMissions}
+          onRetry={retryMissions}
+        />
+      );
     }
     if (step === 'date' || mission === undefined) {
       return (

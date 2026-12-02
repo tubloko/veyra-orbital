@@ -4,6 +4,7 @@ import {
   canStartSubmission,
   chooseSubmissionId,
   planAfterOutcome,
+  restoreSubmissionState,
   type SubmissionPhase,
 } from './submission-plan';
 
@@ -102,5 +103,17 @@ describe('planAfterOutcome', () => {
       kind: 'retry',
       message: reservationCopy.requestFailed,
     });
+  });
+});
+
+describe('restoreSubmissionState', () => {
+  it('shows the received message again, with no way to submit, after a refresh', () => {
+    const restored = restoreSubmissionState(true);
+    expect(restored).toEqual({ phase: 'received', message: reservationCopy.submissionReceived });
+    expect(canStartSubmission(restored.phase)).toBe(false);
+  });
+
+  it('starts idle when no conflict was recorded', () => {
+    expect(restoreSubmissionState(undefined)).toEqual({ phase: 'idle' });
   });
 });

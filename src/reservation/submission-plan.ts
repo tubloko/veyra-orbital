@@ -57,3 +57,12 @@ export function planAfterOutcome(
       return { kind: 'retry', message: reservationCopy.requestFailed };
   }
 }
+
+export function restoreSubmissionState(isReceived: boolean | undefined): {
+  phase: SubmissionPhase;
+  message?: string;
+} {
+  return isReceived
+    ? { phase: 'received', message: reservationCopy.submissionReceived }
+    : { phase: 'idle' };
+}
