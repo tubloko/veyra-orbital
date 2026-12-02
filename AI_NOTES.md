@@ -51,3 +51,7 @@ While fixing the review findings, the implementing agent chained its commands wi
 ### Parallel agents started from the wrong commit (tasks 04 and 10)
 
 The lead session started two implementing agents in automatically created git worktrees. Those worktrees were branched from the last pushed commit, not from the local `main`, so they had neither the task specs nor the theme and components. One agent noticed the missing spec, tried to fast-forward its branch, was refused by the permission system and stopped to report instead of working around the refusal. The other had already started. The lead session stopped it, created both worktrees from local `main` itself and restarted the tasks. Nothing had been implemented on the wrong base.
+
+### A fix that made things worse (task 04)
+
+The first review noted that phones without high-precision fragment shaders could not compile the horizon shader. The implementing agent added a medium-precision fallback, and on its own laptop the result looked identical, because that GPU runs medium precision at full precision anyway. The reviewing agent simulated the shader with every operation rounded to 16-bit floats: the noise hash overflowed to infinity, every cloud sample became NaN and most of a phone screen would have been drawn in a broken colour. Before the "fix", those phones had shown the approved static horizon. The final change treats such GPUs as having no WebGL, so they get the static horizon again. The lesson for this project: a check that cannot reproduce the target condition does not verify a fix for it.
