@@ -48,7 +48,7 @@ export function ControlsSection() {
       </PreviewGroup>
       <PreviewGroup title="SiteHeader">
         <div className="relative -mx-page-margin h-3xl border-y border-hairline">
-          <SiteHeader />
+          <SiteHeader navigationLabel="Sample header" />
         </div>
       </PreviewGroup>
     </PreviewSection>

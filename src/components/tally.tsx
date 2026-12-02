@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { describeTally, tickCount, ticksPerDay } from './describe-tally';
+import { describeTally, ticksPerDay } from './describe-tally';
 
 type TallyProps = {
   litTicks: number;
@@ -24,7 +24,6 @@ export function Tally({ litTicks, specialSunrise, size = 'standard', description
       role="img"
       aria-label={description}
       data-tally-size={size}
-      data-tick-count={tickCount}
       style={rootStyle}
       className="flex flex-wrap content-start gap-x-(--tally-day-gap) gap-y-xs"
     >

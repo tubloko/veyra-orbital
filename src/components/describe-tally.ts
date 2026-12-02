@@ -1,5 +1,5 @@
 export const ticksPerDay = 16;
-export const dayCount = 7;
+const dayCount = 7;
 export const tickCount = ticksPerDay * dayCount;
 
 export type TallyDay = {
