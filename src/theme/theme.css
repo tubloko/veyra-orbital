@@ -152,3 +152,6 @@
     --tally-day-gap: 14px;
   }
 }
+
+/* Animation is opt-in: it runs only while the root element has `motion-full`. */
+@custom-variant motion-full (&:where(.motion-full, .motion-full *));

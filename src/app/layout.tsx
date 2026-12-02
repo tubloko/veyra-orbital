@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { motionPreferenceScript } from '@/motion/motion-preference-script';
 import { fontVariableClassNames } from '@/theme/fonts';
 import './globals.css';
 
@@ -14,7 +15,10 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={fontVariableClassNames}>
+    <html lang="en" className={fontVariableClassNames} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionPreferenceScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );
