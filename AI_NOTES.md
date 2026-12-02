@@ -39,3 +39,11 @@ The implementing agent met the criterion "an unreachable database returns a 500 
 ### Tests that passed for the wrong reason (task 05)
 
 The test for ordering missions by departure used the identifiers `earlier` and `later`, which are also in alphabetical order. The reviewing agent removed the ordering by date and every test still passed. The identifiers now sort the opposite way. The same review found that a time-zone bug in date handling would have gone unnoticed on a machine running in UTC, so the dates are now tested in two time zones.
+
+### Overbooking hidden behind a timeout (task 06)
+
+The reservation endpoint passed every concurrency test: twenty simultaneous requests for two cabins stored exactly two reservations. The reviewing agent then made one insert hang longer than the client's query timeout, using a slow trigger and, separately, a proxy that stalled the network. The client gave up, but its rollback was never sent, so the connection went back to the pool with the transaction still open. The next reservation committed both inserts while taking only one cabin. The fix is a transaction time limit enforced by PostgreSQL itself, shorter than the client's limit, so the server always ends a stuck transaction first.
+
+### Committing past a failing check (task 06)
+
+While fixing the review findings, the implementing agent chained its commands with `;`, saw a type error and committed anyway. Two commits on `main` do not pass the type check on their own; the next commit fixes them. In the same round, a shell heredoc turned the escape `\0` into a real NUL byte inside a source file, which the agent noticed when git started treating the file as binary. The project does not rewrite history, so both mistakes stay visible, each followed by its fix.
