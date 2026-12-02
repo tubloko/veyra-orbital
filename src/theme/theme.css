@@ -83,9 +83,13 @@
   --spacing-control: 3.25rem;
   --spacing-control-inline: 1.75rem;
   --spacing-arrow: 1rem;
+  --spacing-selector: 1.25rem;
+  --spacing-row: 3.75rem;
 
   --container-measure: 31em;
   --container-header: 68rem;
+  --container-form: 38rem;
+  --container-summary: 26rem;
   --underline-offset-link: 0.4em;
 
   --radius-pill: 999px;
