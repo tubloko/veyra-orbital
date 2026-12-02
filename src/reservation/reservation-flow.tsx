@@ -17,6 +17,7 @@ import { parseStepId, resolveStep } from './resolve-step';
 import { describeSoldOutNotice } from './sold-out-notice';
 import { ReservationSummary } from './reservation-summary';
 import { StepCabin } from './step-cabin';
+import { StepConfirmation } from './step-confirmation';
 import { StepDeparture } from './step-departure';
 import { StepGuests } from './step-guests';
 import type { ConfirmedReservation } from './interpret-reservation-response';
@@ -121,6 +122,9 @@ export function ReservationFlow() {
       : describeSoldOutNotice(noticeCabinId, mission, missions);
 
   function renderStep() {
+    if (step === 'confirmation' && progress.confirmation !== undefined) {
+      return <StepConfirmation confirmation={progress.confirmation} />;
+    }
     if (missionsState.status !== 'ready') {
       return <MissionsStatus status={missionsState.status} onRetry={reloadMissions} />;
     }
@@ -129,7 +133,9 @@ export function ReservationFlow() {
         <StepDeparture
           missions={missionsState.missions}
           selectedMissionId={progress.missionId}
-          onChoose={(missionId) => updateProgress((current) => ({ ...current, missionId }))}
+          onChoose={(missionId) =>
+            updateProgress((current) => ({ ...current, missionId, confirmation: undefined }))
+          }
           onContinue={() => goToStep('cabin')}
         />
       );
