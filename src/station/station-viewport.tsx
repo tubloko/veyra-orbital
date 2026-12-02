@@ -29,6 +29,9 @@ const StationScene = dynamic(() => loadStationScene().then((module) => module.St
 });
 
 const loadedWithinOneViewport = { rootMargin: '100% 0px' };
+// Kept for a viewport above the screen, so scrolling back up finds the model already drawn. The
+// bottom edge stays exact, for the hand-over with the journey's canvas above the section.
+const keptAfterScrollingPast = { rootMargin: '100% 0px 0px 0px' };
 
 class SceneBoundary extends Component<SceneBoundaryProps, { hasFailed: boolean }> {
   override state = { hasFailed: false };
@@ -145,7 +148,7 @@ export function StationViewport({
       } else {
         setIsSectionOnScreen(false);
       }
-    });
+    }, keptAfterScrollingPast);
     observer.observe(section);
     return () => {
       cancelAnimationFrame(arrivalFrame);
