@@ -47,13 +47,18 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
         return;
       }
       const size = chooseRenderSizeForDisplay(container.clientWidth, container.clientHeight);
-      renderer.render(
-        describeCurrentFrame({
-          elapsedMilliseconds: performance.now() - startedAt,
-          aspectRatio: size.width / size.height,
-        }),
-        size,
-      );
+      try {
+        renderer.render(
+          describeCurrentFrame({
+            elapsedMilliseconds: performance.now() - startedAt,
+            aspectRatio: size.width / size.height,
+          }),
+          size,
+        );
+      } catch (error) {
+        showFallback(error);
+        return;
+      }
       if (!hasPainted) {
         hasPainted = true;
         setState('painted');
@@ -73,18 +78,31 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
       if (renderer !== null || isUnavailable || container === null) {
         return;
       }
-      canvas = document.createElement('canvas');
-      canvas.className =
+      const newCanvas = document.createElement('canvas');
+      newCanvas.className =
         'absolute inset-0 size-full opacity-0 group-data-[state=painted]:opacity-100 motion-full:transition-opacity motion-full:duration-slow motion-full:ease-out';
-      renderer = createHorizonRenderer(canvas, requestDraw);
-      if (renderer === null) {
-        isUnavailable = true;
-        canvas = null;
-        setState('unavailable');
+      try {
+        renderer = createHorizonRenderer(newCanvas, requestDraw);
+      } catch (error) {
+        showFallback(error);
         return;
       }
+      if (renderer === null) {
+        showFallback();
+        return;
+      }
+      canvas = newCanvas;
       container.append(canvas);
       draw();
+    }
+
+    function showFallback(error?: unknown) {
+      detach();
+      isUnavailable = true;
+      setState('unavailable');
+      if (error !== undefined) {
+        reportError(error);
+      }
     }
 
     function detach() {
