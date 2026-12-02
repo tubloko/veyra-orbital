@@ -5,21 +5,21 @@ export const stationRows = [
     id: 'cabin',
     name: 'Your cabin',
     description:
-      'Four cabins, three directions, one window each. Wake looks back along the orbit, Nadir looks down at the Earth, Prograde looks forward into the sunrise.',
+      'Four cabins, three directions. Wake looks back along the orbit, Nadir down at the Earth, Prograde forward into the sunrise.',
     preset: 'stationRowCabin',
   },
   {
     id: 'view',
     name: 'The view',
     description:
-      'From 420 kilometres the Earth is an edge of light. The station moves at 7.7 kilometres a second and the sun crosses that edge sixteen times a day. You will not feel the speed.',
+      'The Earth is an edge of light, 420 kilometres down. The sun rises over it sixteen times a day. You will not feel the speed.',
     preset: 'stationRowView',
   },
   {
     id: 'day',
     name: 'The day',
     description:
-      'Meals are at The Table, where every guest sits. The Cupola is open at any hour. On a Walker mission you also go outside once, tethered, for forty minutes.',
+      'Meals are at The Table, where every guest sits. The Cupola is open at any hour. As a Walker, you also go outside once, tethered, for forty minutes.',
     preset: 'stationRowDay',
   },
 ] as const satisfies readonly {

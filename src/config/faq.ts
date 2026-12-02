@@ -42,6 +42,6 @@ export const faqQuestions = [
   {
     id: 'return',
     question: 'How do I get home?',
-    answer: 'The capsule that took you up brings you down, ninety minutes after undocking.',
+    answer: 'The capsule that took you up brings you down. You return on the day your mission ends.',
   },
 ] as const;
