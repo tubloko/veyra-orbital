@@ -14,19 +14,43 @@ type HeroSunriseProps = {
   countClassName: string;
 };
 
+type TickState = 'undecided' | 'waitingForSunrise' | 'lit';
+
 const finishedSunrise = { sunriseProgress: 1, isFirstSunriseLit: true };
 // Clouds drift by this many radians of surface rotation per millisecond.
 const cloudDriftPerMillisecond = 0.000012;
 
+function hasEntranceBegun(element: HTMLElement | null): boolean {
+  return (element?.getAnimations() ?? []).every((animation) => {
+    const delay = animation.effect?.getTiming().delay ?? 0;
+    const currentTime = animation.currentTime;
+    return typeof currentTime !== 'number' || currentTime >= delay;
+  });
+}
+
 /*
  * The horizon behind the hero and the tally that counts its first sunrise. Without JavaScript,
- * WebGL or full motion, the sunrise is already over and tick 001 is lit.
+ * WebGL or full motion, the sunrise is already over and tick 001 is lit. A lit tick never turns
+ * off: if the count is already entering when the sunrise starts, only the horizon plays it.
  */
 export function HeroSunrise({ countClassName }: HeroSunriseProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const sceneRef = useRef<HTMLDivElement>(null);
   const sunriseDurationRef = useRef<number | null>(null);
+  const countRef = useRef<HTMLDivElement>(null);
+  const tickStateRef = useRef<TickState>('undecided');
   const [isFirstSunriseLit, setIsFirstSunriseLit] = useState(true);
+
+  function followSunrise(isLitBySunrise: boolean) {
+    if (tickStateRef.current === 'undecided') {
+      const keepsLit = isLitBySunrise || hasEntranceBegun(countRef.current);
+      tickStateRef.current = keepsLit ? 'lit' : 'waitingForSunrise';
+      setIsFirstSunriseLit(keepsLit);
+    } else if (tickStateRef.current === 'waitingForSunrise' && isLitBySunrise) {
+      tickStateRef.current = 'lit';
+      setIsFirstSunriseLit(true);
+    }
+  }
 
   function describeFrame({ elapsedMilliseconds, aspectRatio }: HorizonFrame) {
     sunriseDurationRef.current ??= readThemeDuration('duration-sunrise');
@@ -36,7 +60,7 @@ export function HeroSunrise({ countClassName }: HeroSunriseProps) {
           elapsedMilliseconds,
           durationMilliseconds: sunriseDurationRef.current,
         });
-    setIsFirstSunriseLit(sunrise.isFirstSunriseLit);
+    followSunrise(sunrise.isFirstSunriseLit);
     const sceneHeight = sceneRef.current?.offsetHeight ?? window.innerHeight;
     return describeHeroHorizon({
       aspectRatio,
@@ -58,7 +82,7 @@ export function HeroSunrise({ countClassName }: HeroSunriseProps) {
         />
         <div className="absolute inset-x-0 bottom-0 h-[22%] bg-linear-to-t from-night to-transparent" />
       </div>
-      <div className={`mt-2xl grid gap-sm ${countClassName}`}>
+      <div ref={countRef} className={`mt-2xl grid gap-sm ${countClassName}`}>
         <p className="text-label text-bone-muted uppercase">
           <strong className="font-medium text-bone">{current}</strong> {total}
         </p>
