@@ -1,1 +1,41 @@
 @import 'tailwindcss';
+@import '../theme/theme.css';
+
+@layer base {
+  html {
+    background-color: var(--color-night);
+    color: var(--color-bone);
+    font-family: var(--font-text);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.motion-full {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-amber);
+    color: var(--color-night);
+  }
+
+  .font-display em {
+    font-family: var(--font-display-italic);
+    font-style: italic;
+    font-weight: 300;
+  }
+}

@@ -1,0 +1,154 @@
+/*
+ * The interface theme. Values come from docs/design/direction.md, sections 2 to 5.
+ * Tailwind's defaults for colours, families, sizes, radii, shadows, easing and spacing are
+ * removed, so a utility that is not a token below does not exist.
+ */
+
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --ease-*: initial;
+  --container-*: initial;
+  --spacing: initial;
+  --animate-*: initial;
+
+  --color-night: #0b0908;
+  --color-night-raised: #15120f;
+  --color-hairline: #2e2924;
+  --color-bone: #ece5d8;
+  --color-bone-muted: #a89f91;
+  --color-bone-faint: #857c70;
+  --color-amber: #f2a33a;
+  --color-amber-bright: #f7bd6b;
+  --color-ember: #ff8566;
+
+  --font-display: var(--font-fraunces);
+  --font-display-italic: var(--font-fraunces-italic);
+  --font-text: var(--font-hanken-grotesk);
+
+  --text-display-1: clamp(3.75rem, 2.112rem + 6.99vw, 10.5rem);
+  --text-display-1--line-height: 0.95;
+  --text-display-1--letter-spacing: -0.035em;
+  --text-numeral: clamp(3.5rem, 2.408rem + 4.66vw, 8rem);
+  --text-numeral--line-height: 0.95;
+  --text-numeral--letter-spacing: -0.03em;
+  --text-display-2: clamp(2.125rem, 1.427rem + 2.977vw, 5rem);
+  --text-display-2--line-height: 1.02;
+  --text-display-2--letter-spacing: -0.02em;
+  --text-display-3: clamp(1.75rem, 1.447rem + 1.294vw, 3rem);
+  --text-display-3--line-height: 1.08;
+  --text-display-3--letter-spacing: -0.02em;
+  --text-lead: clamp(1.125rem, 1.034rem + 0.388vw, 1.5rem);
+  --text-lead--line-height: 1.45;
+  --text-body: clamp(1rem, 0.97rem + 0.129vw, 1.125rem);
+  --text-body--line-height: 1.55;
+  --text-label: clamp(0.75rem, 0.735rem + 0.065vw, 0.8125rem);
+  --text-label--line-height: 1.55;
+  --text-label--letter-spacing: 0.14em;
+  --text-label--font-weight: 500;
+  --text-control: 1rem;
+  --text-control--line-height: 1;
+  --text-navigation: 0.9375rem;
+  --text-navigation--line-height: 1.55;
+  --text-hint: 0.875rem;
+  --text-hint--line-height: 1.55;
+  --text-list-name: 1.375rem;
+  --text-list-name--line-height: 1.1;
+  --text-list-name--letter-spacing: -0.01em;
+
+  --leading-numeral-tight: 0.9;
+  --tracking-wordmark: 0.32em;
+
+  --spacing-0: 0;
+  --spacing-2xs: 0.25rem;
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --spacing-3xl: 4rem;
+  --spacing-4xl: 6rem;
+  --spacing-page-margin: clamp(1.25rem, 0.097rem + 4.919vw, 6rem);
+  --spacing-section-gap: clamp(6rem, 4.3rem + 7.249vw, 13rem);
+  --spacing-gutter: clamp(1rem, 0.757rem + 1.036vw, 2rem);
+  --spacing-control: 3.25rem;
+  --spacing-control-inline: 1.75rem;
+  --spacing-arrow: 1rem;
+
+  --container-measure: 31em;
+
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  --radius-small: 2px;
+
+  --duration-fast: 180ms;
+  --duration-base: 420ms;
+  --duration-slow: 900ms;
+  --duration-sunrise: 3000ms;
+  --duration-progress: 1800ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --distance-rise: 14px;
+  --distance-reveal: 18px;
+
+  --animate-panel-rise: fade-rise var(--duration-base) var(--ease-out) both;
+  --animate-progress-fill: progress-fill var(--duration-progress) var(--ease-in-out) both;
+
+  @keyframes fade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--distance-rise));
+    }
+  }
+
+  @keyframes progress-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+/* Tally geometry: pitch, day gap and height change at 768 px, and inside the tiers. */
+:root {
+  --tally-pitch: 2px;
+  --tally-day-gap: 10px;
+  --tally-height: 12px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --tally-pitch: 4px;
+    --tally-day-gap: 20px;
+    --tally-height: 14px;
+  }
+
+  [data-tally-size='tier'] {
+    --tally-pitch: 3px;
+    --tally-day-gap: 14px;
+  }
+}
