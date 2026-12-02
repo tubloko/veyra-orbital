@@ -32,17 +32,17 @@ A running Next.js application with the rules from `CLAUDE.md` enforced by tools 
 
 **Scripts.**
 
-| Script         | Purpose                                              |
-| -------------- | ---------------------------------------------------- |
-| `dev`          | Development server                                   |
-| `build`        | Production build                                     |
-| `start`        | Serve the production build                           |
-| `lint`         | ESLint, failing on warnings                          |
-| `format`       | Write Prettier formatting                            |
-| `format:check` | Check Prettier formatting                            |
+| Script         | Purpose                                                       |
+| -------------- | ------------------------------------------------------------- |
+| `dev`          | Development server                                            |
+| `build`        | Production build                                              |
+| `start`        | Serve the production build                                    |
+| `lint`         | ESLint, failing on warnings                                   |
+| `format`       | Write Prettier formatting                                     |
+| `format:check` | Check Prettier formatting                                     |
 | `typecheck`    | Generate Next.js route types, then run `tsc` without emitting |
-| `test`         | Run Vitest once; passes while no tests exist         |
-| `check`        | `format:check`, `lint`, `typecheck`, `test` in order |
+| `test`         | Run Vitest once; passes while no tests exist                  |
+| `check`        | `format:check`, `lint`, `typecheck`, `test` in order          |
 
 **TypeScript.** `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
 
