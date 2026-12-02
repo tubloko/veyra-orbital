@@ -1,5 +1,6 @@
 import { Wordmark } from '@/components/wordmark';
 import { footerCopy } from '@/config/footer';
+import { PlaceholderLink } from './placeholder-link';
 
 export function SiteFooter() {
   return (
@@ -9,16 +10,11 @@ export function SiteFooter() {
         <p className="text-bone-muted">{footerCopy.closing}</p>
       </div>
       <nav aria-label={footerCopy.legalNavigationLabel} className="flex gap-xl">
-        {footerCopy.legalLinks.map((link) => (
-          <a
-            key={link.label}
-            href={link.href}
-            aria-disabled="true"
-            className="py-xs text-navigation text-bone-muted no-underline transition-hover hover:text-bone"
-          >
-            {link.label}
+        {footerCopy.legalLinkLabels.map((label) => (
+          <PlaceholderLink key={label}>
+            {label}
             <span className="sr-only"> ({footerCopy.placeholderNotice})</span>
-          </a>
+          </PlaceholderLink>
         ))}
       </nav>
     </footer>
