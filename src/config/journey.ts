@@ -40,6 +40,6 @@ export const journeyCopy = {
 
 export const journeyReturnCopy = {
   label: 'Return',
-  sentence: 'You land on day eight, and the sky looks thicker than you remember.',
+  sentence: 'After sunrise 112 you come down, and the sky looks thicker than you remember.',
   count: { current: 'Sunrise 112', total: 'of 112' },
 } as const;
