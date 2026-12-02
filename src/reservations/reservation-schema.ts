@@ -105,7 +105,7 @@ export const reservationSchema = z
 export type ReservationDetails = z.output<typeof reservationSchema>;
 export type ReservationRequestInput = z.input<typeof reservationSchema>;
 
-export type ReservationParseResult =
+type ReservationParseResult =
   | { success: true; details: ReservationDetails }
   | { success: false; fields: Record<string, string> };
 

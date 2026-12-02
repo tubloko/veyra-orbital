@@ -5,7 +5,7 @@ import { missionCabinsTable, missionsTable, reservationsTable } from '@/db/schem
 import { createReference } from './create-reference';
 import type { ReservationDetails } from './reservation-schema';
 
-export type StoredReservation = {
+type StoredReservation = {
   reference: string;
   missionId: string;
   cabinId: string;
