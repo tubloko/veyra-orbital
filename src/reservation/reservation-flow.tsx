@@ -53,7 +53,12 @@ export function ReservationFlow() {
   const titleReference = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef<StepId | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const [unavailableCabinId, setUnavailableCabinId] = useState<CabinId>();
+  const [unavailableCabin, setUnavailableCabin] = useState<{
+    cabinId: CabinId;
+    missionId: string;
+  }>();
+  const cameFromCabinReference = useRef(false);
+  const shouldFocusTitleReference = useRef(false);
 
   useEffect(() => {
     if (!isClient) {
@@ -84,12 +89,20 @@ export function ReservationFlow() {
     }
   }, [isClient, step, stepIndex, stepTitle]);
 
+  useEffect(() => {
+    if (missionsState.status === 'ready' && shouldFocusTitleReference.current) {
+      shouldFocusTitleReference.current = false;
+      titleReference.current?.focus();
+    }
+  }, [missionsState.status]);
+
   function goToStep(nextStep: StepId) {
+    cameFromCabinReference.current = step === 'cabin' && nextStep === 'guests';
     router.push(createStepHref(nextStep));
   }
 
   function chooseCabin(cabinId: CabinId) {
-    setUnavailableCabinId(undefined);
+    setUnavailableCabin(undefined);
     updateProgress((current) => ({ ...current, cabinId }));
   }
 
@@ -108,14 +121,28 @@ export function ReservationFlow() {
     goToStep('confirmation');
   }
 
-  function returnToCabinChoice(cabinId: CabinId) {
-    setUnavailableCabinId(cabinId);
-    updateProgress((current) => ({ ...current, cabinId: undefined }));
+  function retryMissions() {
+    shouldFocusTitleReference.current = true;
     reloadMissions();
-    router.replace(createStepHref('cabin'));
   }
 
-  const noticeCabinId = soldOutCabinId ?? unavailableCabinId;
+  function returnToCabinChoice(cabinId: CabinId) {
+    if (progress.missionId !== undefined) {
+      setUnavailableCabin({ cabinId, missionId: progress.missionId });
+    }
+    updateProgress((current) => ({ ...current, cabinId: undefined }));
+    reloadMissions();
+    if (cameFromCabinReference.current) {
+      cameFromCabinReference.current = false;
+      router.back();
+    } else {
+      router.replace(createStepHref('cabin'));
+    }
+  }
+
+  const noticeCabinId =
+    soldOutCabinId ??
+    (unavailableCabin?.missionId === progress.missionId ? unavailableCabin?.cabinId : undefined);
   const notice =
     noticeCabinId === undefined || mission === undefined || missions === undefined
       ? undefined
@@ -126,7 +153,7 @@ export function ReservationFlow() {
       return <StepConfirmation confirmation={progress.confirmation} />;
     }
     if (missionsState.status !== 'ready') {
-      return <MissionsStatus status={missionsState.status} onRetry={reloadMissions} />;
+      return <MissionsStatus status={missionsState.status} onRetry={retryMissions} />;
     }
     if (step === 'date' || mission === undefined) {
       return (
