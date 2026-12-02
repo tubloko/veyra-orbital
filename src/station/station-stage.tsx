@@ -6,7 +6,8 @@ import { stationRooms, type StationRoomId } from '@/config/station-rooms';
 import { RoomList } from './room-list';
 import { PreparedWindows } from './prepared-windows';
 import { RoomPanel } from './room-panel';
-import { StationViewport, type SceneStatus } from './station-viewport';
+import { useStationSectionState, type SceneStatus } from './station-section-state';
+import { StationViewport } from './station-viewport';
 
 const statusMessages: Record<SceneStatus, string> = {
   waiting: '',
@@ -21,7 +22,7 @@ const statusMessages: Record<SceneStatus, string> = {
  */
 export function StationStage() {
   const [chosenRoomId, setChosenRoomId] = useState<StationRoomId | null>(null);
-  const [status, setStatus] = useState<SceneStatus>('waiting');
+  const { status, setStatus } = useStationSectionState();
   const chosenRoom = stationRooms.find(({ id }) => id === chosenRoomId) ?? null;
 
   const toggleRoom = useCallback((roomId: StationRoomId) => {

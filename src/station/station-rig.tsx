@@ -1,7 +1,7 @@
 'use client';
 
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Color,
   Vector3,
@@ -22,6 +22,7 @@ import {
   createStationMotion,
   type StationMotion,
 } from './station-motion';
+import { approachCameraDistance, measureApproachOnPage } from './station-approach';
 import { pauseFrameWatch, recordAnimatedFrame, startFrameWatch } from './station-quality';
 import { describeCameraTarget, orientAlongSpine, stationFieldOfViewDegrees } from './station-view';
 import { useStationInput } from './use-station-input';
@@ -40,6 +41,15 @@ type StationRigProps = {
  * the arrays throw shadow across the hull and the far side falls into earthshine.
  */
 const restingOrientation = orientAlongSpine(new Vector3(-0.65, 0.4, 0.65), new Vector3(0.4, 1, 0));
+// The canvas is released whenever the section leaves the screen; the station keeps its pose and
+// choice for when it comes back.
+let rememberedMotion: StationMotion | null = null;
+
+function recallStationMotion(): StationMotion {
+  rememberedMotion ??= createStationMotion(restingOrientation);
+  return rememberedMotion;
+}
+
 const chosenEmission = 0.2;
 const otherRoomDarkening = 0.6;
 const longestFrameSeconds = 0.05;
@@ -54,24 +64,31 @@ function findRoomId(object: Object3D | null): StationRoomId | null {
   return null;
 }
 
-function useRoomMaterials() {
-  const parts = useMemo(() => {
-    const materials = createStationMaterials({
-      cupolaFrame: readThemeToken('color-bone-faint'),
-      windowLight: readThemeToken('color-amber'),
-    });
-    const repeats = roomHullRepeats();
-    const roomHulls = {
-      wake: materials.createHull(...repeats.wake),
-      nadir: materials.createHull(...repeats.nadir),
-      prograde: materials.createHull(...repeats.prograde),
-      table: materials.createHull(...repeats.table),
-      cupola: materials.createHull(...repeats.cupola),
-    } satisfies RoomHulls;
-    return { materials, roomHulls, capsuleHull: materials.createHull(2, 1) };
-  }, []);
-  useEffect(() => () => parts.materials.dispose(), [parts]);
-  return parts;
+function createStationParts() {
+  const materials = createStationMaterials({
+    cupolaFrame: readThemeToken('color-bone-faint'),
+    windowLight: readThemeToken('color-amber'),
+  });
+  const repeats = roomHullRepeats();
+  const roomHulls = {
+    wake: materials.createHull(...repeats.wake),
+    nadir: materials.createHull(...repeats.nadir),
+    prograde: materials.createHull(...repeats.prograde),
+    table: materials.createHull(...repeats.table),
+    cupola: materials.createHull(...repeats.cupola),
+  } satisfies RoomHulls;
+  return { materials, roomHulls, capsuleHull: materials.createHull(2, 1) };
+}
+
+let preparedParts: ReturnType<typeof createStationParts> | null = null;
+
+/*
+ * Materials and their drawn textures belong to no WebGL context, so they are made once, ahead of
+ * time, and reused each time the canvas is created again.
+ */
+export function prepareStationParts() {
+  preparedParts ??= createStationParts();
+  return preparedParts;
 }
 
 function applyEmphasis(
@@ -97,9 +114,11 @@ export function StationRig({
 }: StationRigProps) {
   const camera = useThree((state) => state.camera);
   const invalidate = useThree((state) => state.invalidate);
+  const getState = useThree((state) => state.get);
   const stationRef = useRef<Group>(null);
-  const { materials, roomHulls, capsuleHull } = useRoomMaterials();
-  const motionRef = useRef(createStationMotion(restingOrientation));
+  const { materials, roomHulls, capsuleHull } = prepareStationParts();
+  const [isCompiled, setIsCompiled] = useState(false);
+  const motionRef = useRef(recallStationMotion());
   const [colors] = useState(() => ({
     hull: new Color(stationMaterials.hull),
     amber: new Color(readThemeToken('color-amber')),
@@ -140,6 +159,29 @@ export function StationRig({
     requestFrame: () => invalidate(),
   });
 
+  // Shaders compile in parallel before the model is shown, so its first frame does not stall.
+  useEffect(() => {
+    const { gl, scene, camera: sceneCamera } = getState();
+    let isCancelled = false;
+    void gl.compileAsync(scene, sceneCamera).then(() => {
+      if (!isCancelled) {
+        setIsCompiled(true);
+        invalidate();
+      }
+    });
+    return () => {
+      isCancelled = true;
+    };
+  }, [getState, invalidate]);
+
+  useEffect(() => {
+    const motion = motionRef.current;
+    return () => {
+      motion.isDragging = false;
+      motion.hoveredRoomId = null;
+    };
+  }, []);
+
   useEffect(() => {
     motionRef.current.isReducedMotion = isReducedMotion;
     invalidate();
@@ -162,11 +204,22 @@ export function StationRig({
       frames.current.didRequestNext = false;
       invalidate();
     };
+    // While the approach runs, the camera follows scroll, so a scroll that moves it draws a frame.
+    const handleScroll = () => {
+      const motion = motionRef.current;
+      if (frames.current.isVisible && !motion.isReducedMotion) {
+        if (measureApproachOnPage(viewport) !== motion.approach) {
+          invalidate();
+        }
+      }
+    };
     observer.observe(viewport);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, [viewport, invalidate]);
 
@@ -187,6 +240,7 @@ export function StationRig({
       reports.current.onSlowFrame();
     }
 
+    motion.approach = motion.isReducedMotion ? 1 : measureApproachOnPage(viewport);
     const cameraTarget = describeCameraTarget({
       aspectRatio: state.size.width / state.size.height,
       verticalFieldOfViewDegrees: stationFieldOfViewDegrees,
@@ -199,7 +253,8 @@ export function StationRig({
       cameraTarget,
     );
     station.quaternion.copy(motion.orientation);
-    const { distance, shift } = motion.camera ?? cameraTarget;
+    const { distance: framedDistance, shift } = motion.camera ?? cameraTarget;
+    const distance = approachCameraDistance(framedDistance, motion.approach);
     state.camera.position.set(shift * distance, 0, distance);
     state.camera.lookAt(shift * distance, 0, 0);
     applyEmphasis(roomHulls, motion, colors);
@@ -208,14 +263,14 @@ export function StationRig({
     if (frame.didRequestNext) {
       invalidate();
     }
-    if (!frame.hasPainted) {
+    if (!frame.hasPainted && station.visible) {
       frame.hasPainted = true;
       reports.current.onFirstFrame();
     }
   });
 
   return (
-    <group ref={stationRef} quaternion={restingOrientation}>
+    <group ref={stationRef} quaternion={restingOrientation} visible={isCompiled}>
       <StationModel materials={materials} roomHulls={roomHulls} capsuleHull={capsuleHull} />
     </group>
   );
