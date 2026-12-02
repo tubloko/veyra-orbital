@@ -183,3 +183,6 @@
 
 /* Animation is opt-in: it runs only while the root element has `motion-full`. */
 @custom-variant motion-full (&:where(.motion-full, .motion-full *));
+
+/* Content that waits to be revealed is hidden only while the reveal script is expected to run. */
+@custom-variant reveal-pending (:where(.motion-full:not(.reveal-stalled)) &);
