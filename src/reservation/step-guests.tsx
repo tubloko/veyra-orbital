@@ -39,7 +39,7 @@ type StepGuestsProps = {
   onCabinUnavailable: (cabinId: CabinId) => void;
 };
 
-type FocusTarget = 'button' | (typeof guestFieldNames)[number];
+type FocusTarget = 'button' | 'message' | (typeof guestFieldNames)[number];
 
 function toGuestDraft(values: Partial<GuestFormValues>): GuestDraft {
   return {
@@ -89,6 +89,7 @@ export function StepGuests({
   const [message, setMessage] = useState<string>();
   const isSubmittingReference = useRef(false);
   const submitButtonReference = useRef<HTMLButtonElement>(null);
+  const messageReference = useRef<HTMLParagraphElement>(null);
   const focusTargetReference = useRef<FocusTarget>('button');
   const previousPhaseReference = useRef<SubmissionPhase>('idle');
   const isSubmitting = phase === 'submitting';
@@ -116,7 +117,9 @@ export function StepGuests({
     if (!wasSubmitting || phase === 'submitting') {
       return;
     }
-    if (focusTargetReference.current === 'button') {
+    if (focusTargetReference.current === 'message') {
+      messageReference.current?.focus();
+    } else if (focusTargetReference.current === 'button') {
       submitButtonReference.current?.focus();
     } else {
       setFocus(focusTargetReference.current);
@@ -162,6 +165,7 @@ export function StepGuests({
         setPhase('idle');
         return;
       case 'received':
+        focusTargetReference.current = 'message';
         setMessage(plan.message);
         setPhase('received');
         return;
@@ -247,7 +251,12 @@ export function StepGuests({
           />
         </fieldset>
         <div className="grid justify-items-start gap-lg">
-          <p role="status" className="text-navigation text-ember empty:hidden">
+          <p
+            ref={messageReference}
+            tabIndex={-1}
+            role="status"
+            className="text-navigation text-ember empty:hidden"
+          >
             {message}
           </p>
           {phase === 'received' ? null : (
