@@ -98,7 +98,7 @@ export const horizonPresets = {
   cupolaWindow: () => cupolaWindow,
   stationBackdrop: describeStationBackdrop,
   stationRowCabin: reframeWindowView(progradeWindow),
-  stationRowView: reframeWindowView(cupolaWindow),
+  stationRowView: describeStationBackdrop,
   stationRowDay: reframeWindowView(wakeWindow),
   journeyLaunch: (aspectRatio) => describeJourneyHorizon({ aspectRatio, climb: 0 }),
   journeyMinuteThree: (aspectRatio) => describeJourneyHorizon({ aspectRatio, climb: 0.5 }),

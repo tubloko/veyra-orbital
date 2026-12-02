@@ -206,3 +206,6 @@
 
 /* Content that waits to be revealed is hidden only while the reveal script is expected to run. */
 @custom-variant reveal-pending (:where(.motion-full:not(.reveal-stalled)) &);
+
+/* Closed disclosure panels stay in the markup and are shown when scripts cannot open them. */
+@custom-variant no-script (@media (scripting: none));
