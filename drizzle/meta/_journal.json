@@ -8,6 +8,13 @@
       "when": 1796201990762,
       "tag": "0000_bright_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796203434340,
+      "tag": "0001_young_rage",
+      "breakpoints": true
     }
   ]
 }
