@@ -105,12 +105,17 @@
   --spacing-row: 3.75rem;
   --spacing-underline: 2px;
   --spacing-hero-top: clamp(6rem, 17svh, 13rem);
+  --spacing-journey-length: 380vh;
+  --spacing-journey-top: clamp(6.5rem, 17svh, 11rem);
+  --spacing-journey-track: clamp(4rem, 12vw, 12rem);
 
   --container-measure: 31em;
   --container-header: 68rem;
   --container-form: 38rem;
   --container-summary: 26rem;
   --container-hero: 60rem;
+  --container-journey-caption: 36rem;
+  --container-journey-text: 30em;
   --underline-offset-link: 0.4em;
 
   --radius-pill: 999px;
@@ -132,6 +137,7 @@
 
   --distance-rise: 14px;
   --distance-reveal: 18px;
+  --distance-caption: 16px;
 
   --animate-panel-rise: fade-rise var(--duration-base) var(--ease-out) both;
   --animate-progress-fill: progress-fill var(--duration-progress) var(--ease-in-out) both;
