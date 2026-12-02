@@ -13,7 +13,6 @@ const reservationResponseSchema = z.object({
 const errorResponseSchema = z.object({
   error: z.object({
     code: z.string(),
-    message: z.string(),
     fields: z.record(z.string(), z.string()).optional(),
   }),
 });
@@ -24,7 +23,7 @@ export type SubmissionOutcome =
   | { kind: 'confirmed'; reservation: ConfirmedReservation }
   | { kind: 'invalid_fields'; fields: Record<string, string> }
   | { kind: 'cabin_unavailable' }
-  | { kind: 'submission_conflict'; message: string }
+  | { kind: 'submission_conflict' }
   | { kind: 'request_failed' };
 
 const requestFailed: SubmissionOutcome = { kind: 'request_failed' };
@@ -41,7 +40,7 @@ export function interpretReservationResponse(status: number, body: unknown): Sub
   if (!failure.success) {
     return requestFailed;
   }
-  const { code, message, fields } = failure.data.error;
+  const { code, fields } = failure.data.error;
   if (status === 400 && code === 'validation_error' && fields !== undefined) {
     return { kind: 'invalid_fields', fields };
   }
@@ -49,7 +48,7 @@ export function interpretReservationResponse(status: number, body: unknown): Sub
     return { kind: 'cabin_unavailable' };
   }
   if (status === 409 && code === 'submission_conflict') {
-    return { kind: 'submission_conflict', message };
+    return { kind: 'submission_conflict' };
   }
   return requestFailed;
 }

@@ -20,6 +20,12 @@ import type { ConfirmedReservation } from './interpret-reservation-response';
 import type { Mission } from './missions-client';
 import { updateProgress, type GuestDraft, type ReservationProgress } from './reservation-progress';
 import { ReservationSummary } from './reservation-summary';
+import {
+  canStartSubmission,
+  chooseSubmissionId,
+  planAfterOutcome,
+  type SubmissionPhase,
+} from './submission-plan';
 import { submitReservation } from './submit-reservation';
 
 type StepGuestsProps = {
@@ -33,7 +39,6 @@ type StepGuestsProps = {
   onCabinUnavailable: (cabinId: CabinId) => void;
 };
 
-type Phase = 'idle' | 'submitting' | 'failed';
 type FocusTarget = 'button' | (typeof guestFieldNames)[number];
 
 function toGuestDraft(values: Partial<GuestFormValues>): GuestDraft {
@@ -45,10 +50,6 @@ function toGuestDraft(values: Partial<GuestFormValues>): GuestDraft {
     guestCount: values.guestCount ?? 1,
     trainingConsent: values.trainingConsent ?? false,
   };
-}
-
-function isGuestFieldName(name: string): name is (typeof guestFieldNames)[number] {
-  return guestFieldNames.some((fieldName) => fieldName === name);
 }
 
 export function StepGuests({
@@ -65,7 +66,7 @@ export function StepGuests({
   const maximumOccupancy = cabin?.maximumOccupancy ?? 1;
 
   const [defaultValues] = useState<GuestFormValues>(() => ({
-    submissionId: progress.submissionId ?? crypto.randomUUID(),
+    submissionId: chooseSubmissionId(progress.submissionId, () => crypto.randomUUID()),
     missionId: mission.id,
     cabinId,
     guestCount: progress.guest?.guestCount ?? 1,
@@ -84,13 +85,14 @@ export function StepGuests({
   const { errors } = formState;
   const guestCount = useWatch({ control, name: 'guestCount' });
 
-  const [phase, setPhase] = useState<Phase>('idle');
+  const [phase, setPhase] = useState<SubmissionPhase>('idle');
   const [message, setMessage] = useState<string>();
   const isSubmittingReference = useRef(false);
   const submitButtonReference = useRef<HTMLButtonElement>(null);
   const focusTargetReference = useRef<FocusTarget>('button');
-  const previousPhaseReference = useRef<Phase>('idle');
+  const previousPhaseReference = useRef<SubmissionPhase>('idle');
   const isSubmitting = phase === 'submitting';
+  const isLocked = isSubmitting || phase === 'received';
 
   useEffect(() => {
     setValue('cabinId', cabinId);
@@ -122,7 +124,7 @@ export function StepGuests({
   }, [phase, setFocus]);
 
   async function submit(values: GuestFormOutput) {
-    if (isSubmittingReference.current) {
+    if (isSubmittingReference.current || !canStartSubmission(phase)) {
       return;
     }
     isSubmittingReference.current = true;
@@ -142,40 +144,29 @@ export function StepGuests({
     });
     isSubmittingReference.current = false;
 
+    const plan = planAfterOutcome(outcome, { maximumOccupancy });
     focusTargetReference.current = 'button';
-    switch (outcome.kind) {
-      case 'confirmed':
-        onConfirmed(outcome.reservation);
+    switch (plan.kind) {
+      case 'confirm':
+        onConfirmed(plan.reservation);
         return;
-      case 'cabin_unavailable':
+      case 'return_to_cabin':
         onCabinUnavailable(values.cabinId);
         return;
-      case 'invalid_fields': {
-        const shownFields = Object.entries(outcome.fields).filter(
-          ([name]) => isGuestFieldName(name) && (name !== 'guestCount' || maximumOccupancy > 1),
-        );
-        for (const [name, fieldMessage] of shownFields) {
-          if (isGuestFieldName(name)) {
-            setError(name, { type: 'server', message: fieldMessage });
-          }
+      case 'fix_fields':
+        for (const { name, message: fieldMessage } of plan.fieldErrors) {
+          setError(name, { type: 'server', message: fieldMessage });
         }
-        const [firstName] = shownFields[0] ?? [];
-        if (firstName !== undefined && isGuestFieldName(firstName)) {
-          focusTargetReference.current = firstName;
-        } else {
-          setMessage(reservationCopy.detailsNeedAttention);
-        }
+        focusTargetReference.current = plan.fieldErrors[0]?.name ?? 'button';
+        setMessage(plan.generalMessage);
         setPhase('idle');
         return;
-      }
-      case 'submission_conflict':
-        updateProgress((current) => ({ ...current, submissionId: undefined }));
-        setValue('submissionId', crypto.randomUUID());
-        setMessage(outcome.message);
-        setPhase('idle');
+      case 'received':
+        setMessage(plan.message);
+        setPhase('received');
         return;
-      case 'request_failed':
-        setMessage(reservationCopy.requestFailed);
+      case 'retry':
+        setMessage(plan.message);
         setPhase('failed');
         return;
     }
@@ -193,7 +184,7 @@ export function StepGuests({
           onChoose={onChooseCabin}
           message={notice}
           variant="summary"
-          isDisabled={isSubmitting}
+          isDisabled={isLocked}
         />
       </ReservationSummary>
       <form
@@ -201,7 +192,7 @@ export function StepGuests({
         onSubmit={(event) => handleSubmit(submit)(event)}
         className="grid max-w-form gap-xl lg:col-start-2 motion-full:animate-panel-rise"
       >
-        <fieldset disabled={isSubmitting} className="grid min-w-0 gap-xl">
+        <fieldset disabled={isLocked} className="grid min-w-0 gap-xl">
           <legend className="sr-only">Lead guest</legend>
           <TextField
             {...register('fullName')}
@@ -259,13 +250,15 @@ export function StepGuests({
           <p role="status" className="text-navigation text-ember empty:hidden">
             {message}
           </p>
-          <Button
-            variant={isSubmitting ? 'loading' : 'primary'}
-            type="submit"
-            buttonRef={submitButtonReference}
-          >
-            {isSubmitting ? reservationCopy.holding(cabin?.name ?? '') : buttonLabel}
-          </Button>
+          {phase === 'received' ? null : (
+            <Button
+              variant={isSubmitting ? 'loading' : 'primary'}
+              type="submit"
+              buttonRef={submitButtonReference}
+            >
+              {isSubmitting ? reservationCopy.holding(cabin?.name ?? '') : buttonLabel}
+            </Button>
+          )}
           <p className="max-w-measure text-navigation text-bone-muted">
             {reservationCopy.assurance}
           </p>

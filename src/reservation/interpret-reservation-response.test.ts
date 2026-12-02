@@ -33,10 +33,9 @@ describe('interpretReservationResponse', () => {
     });
   });
 
-  it('shows the message of a submission conflict', () => {
+  it('recognises a submission conflict', () => {
     expect(interpretReservationResponse(409, errorBody('submission_conflict'))).toEqual({
       kind: 'submission_conflict',
-      message: 'A message for the visitor.',
     });
   });
 
@@ -53,6 +52,12 @@ describe('interpretReservationResponse', () => {
     ['a body that is not JSON', 500, undefined],
     ['a success without a reservation', 201, { reservation: { reference: 7 } }],
     ['validation errors without fields', 400, errorBody('validation_error')],
+    ['a 400 with another code', 400, errorBody('cabin_unavailable', { fields: { email: 'x' } })],
+    [
+      'a 409 with the validation code',
+      409,
+      errorBody('validation_error', { fields: { email: 'x' } }),
+    ],
   ])('treats %s as a failed request', (_description, status, body) => {
     expect(interpretReservationResponse(status, body)).toEqual({ kind: 'request_failed' });
   });

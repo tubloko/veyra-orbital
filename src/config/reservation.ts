@@ -43,6 +43,8 @@ export const reservationCopy = {
     'Nothing is charged today. We hold the cabin for fourteen days while our flight surgeon reviews your application.',
   requestFailed:
     'We could not save your reservation. Your details are kept; try again in a moment.',
+  submissionReceived:
+    'We already received a reservation from this page with the details you sent first. Our team will confirm those details with you.',
   detailsNeedAttention: 'Some details need attention. Check the fields above.',
   holding: (cabinName: string) => `Holding ${cabinName}…`,
   holdingAnnouncement: (cabinName: string) => `Holding ${cabinName} for you.`,
