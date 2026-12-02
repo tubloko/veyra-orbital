@@ -114,6 +114,7 @@
   --container-form: 38rem;
   --container-summary: 26rem;
   --container-hero: 60rem;
+  --container-journey-stage: 72rem;
   --container-journey-caption: 36rem;
   --container-journey-text: 30em;
   --underline-offset-link: 0.4em;
@@ -138,6 +139,8 @@
   --distance-rise: 14px;
   --distance-reveal: 18px;
   --distance-caption: 16px;
+
+  --aspect-portrait: 4 / 5;
 
   --animate-panel-rise: fade-rise var(--duration-base) var(--ease-out) both;
   --animate-progress-fill: progress-fill var(--duration-progress) var(--ease-in-out) both;

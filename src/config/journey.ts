@@ -1,4 +1,7 @@
+import type { HorizonPresetName } from '@/horizon/horizon-presets';
+
 type JourneyStage = {
+  still: HorizonPresetName;
   altitude: string;
   label: string;
   title: string;
@@ -10,18 +13,21 @@ export const journeyCopy = {
   altitudeUnit: 'kilometres',
   stages: [
     {
+      still: 'journeyLaunch',
       altitude: '0 km',
       label: 'Launch · 05:40',
       title: 'You leave before dawn.',
       text: 'The pad is dark and the horizon is a straight line. It is the last time this week you will see it that way.',
     },
     {
+      still: 'journeyMinuteThree',
       altitude: '100 km',
       label: 'Minute three',
       title: 'The sky runs out.',
       text: 'Blue thins to a film and stays behind. Above it there is no colour at all. Your hands float up from the armrests.',
     },
     {
+      still: 'journeyOrbit',
       altitude: '420 km',
       label: 'Minute nine · Orbit',
       title: 'The horizon bends.',

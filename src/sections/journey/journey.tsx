@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Tally } from '@/components/tally';
 import { journeyCopy } from '@/config/journey';
 import type { HorizonFrame } from '@/horizon/horizon-canvas';
+import { HorizonStill } from '@/horizon/horizon-still';
 import { describeJourneyHorizon, mapJourneyProgress } from '@/horizon/journey-mapping';
 import { usePrefersReducedMotion } from '@/motion/use-prefers-reduced-motion';
 import { JourneyHorizon } from './journey-horizon';
@@ -15,10 +16,11 @@ const orbitStillFromProgress = 0.5;
 const firstSunriseAfterProgress = 0.93;
 
 const stageClassName =
-  '[--caption-visibility:0] first:[--caption-visibility:1] motion-full:absolute motion-full:top-0 motion-full:left-0 motion-full:block motion-full:max-w-journey-caption motion-full:translate-y-[calc((1_-_var(--caption-visibility))_*_var(--distance-caption))] motion-full:opacity-(--caption-visibility) motion-full:will-change-[opacity,translate]';
+  'grid max-w-journey-stage gap-lg [--caption-visibility:0] first:[--caption-visibility:1] motion-full:absolute motion-full:top-0 motion-full:left-0 motion-full:block motion-full:max-w-journey-caption motion-full:translate-y-[calc((1_-_var(--caption-visibility))_*_var(--distance-caption))] motion-full:opacity-(--caption-visibility) motion-full:will-change-[opacity,translate]';
 
 /*
- * Pinned and scrubbed directly by scroll with full motion. The altitude numeral is decorative: each caption carries
+ * Pinned and scrubbed directly by scroll with full motion; three stacked stages with stills
+ * otherwise, and without JavaScript. The altitude numeral is decorative: each caption carries
  * its own altitude as text, so assistive technology hears it once per caption, not per frame.
  * Values that change every frame are written to the DOM in the scroll frame, not through state.
  */
@@ -83,7 +85,7 @@ export function Journey() {
           <span ref={altitudeRef}>0</span>
           <span className="font-text text-label text-bone-muted uppercase">{altitudeUnit}</span>
         </p>
-        <ol className="px-page-margin pt-section-gap motion-full:absolute motion-full:inset-x-page-margin motion-full:top-[calc(var(--spacing-journey-top)_+_var(--text-numeral)_+_var(--spacing-md))] motion-full:block motion-full:p-0">
+        <ol className="grid gap-4xl px-page-margin pt-section-gap motion-full:absolute motion-full:inset-x-page-margin motion-full:top-[calc(var(--spacing-journey-top)_+_var(--text-numeral)_+_var(--spacing-md))] motion-full:block motion-full:p-0">
           {stages.map((stage, stageIndex) => (
             <li
               key={stage.title}
@@ -92,8 +94,14 @@ export function Journey() {
               }}
               className={stageClassName}
             >
+              <HorizonStill
+                preset={stage.still}
+                className="aspect-portrait md:aspect-video motion-full:hidden"
+              />
               <div>
-                <p className="sr-only">{stage.altitude}</p>
+                <p className="font-display text-numeral leading-numeral-tight font-light motion-full:sr-only">
+                  {stage.altitude}
+                </p>
                 <p className="text-label text-bone-muted uppercase">{stage.label}</p>
                 <h3 className="mt-sm font-display text-display-3 font-light">{stage.title}</h3>
                 <p className="mt-md max-w-journey-text text-lead text-bone-muted">{stage.text}</p>
@@ -101,7 +109,10 @@ export function Journey() {
                   <div className="mt-lg grid gap-sm">
                     <p className="text-label text-bone-muted uppercase">{firstSunrise}</p>
                     <div aria-hidden="true">
-                      <Tally litTicks={isFirstSunriseLit ? 1 : 0} description={firstSunrise} />
+                      <Tally
+                        litTicks={prefersReducedMotion || isFirstSunriseLit ? 1 : 0}
+                        description={firstSunrise}
+                      />
                     </div>
                   </div>
                 ) : null}
