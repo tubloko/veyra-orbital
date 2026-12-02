@@ -144,4 +144,13 @@ describe('parseReservationRequest', () => {
     }
     expect(fieldsFor({ fullName: 'Ada 😀 Lovelace' })).toEqual({});
   });
+
+  it('treats null optional fields as absent', () => {
+    const result = parseReservationRequest({ ...validRequest, phone: null, notes: null });
+
+    expect(result).toMatchObject({
+      success: true,
+      details: { phone: undefined, notes: undefined },
+    });
+  });
 });
