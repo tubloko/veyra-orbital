@@ -8,24 +8,70 @@ import {
 
 describe('measureApproach', () => {
   it('starts as the stage enters the bottom of the viewport', () => {
-    expect(measureApproach({ stageTop: 900, viewportHeight: 900, scrollRemaining: 5000 })).toBe(0);
-    expect(measureApproach({ stageTop: 2000, viewportHeight: 900, scrollRemaining: 5000 })).toBe(0);
+    expect(
+      measureApproach({
+        stageTop: 900,
+        viewportHeight: 900,
+        scrollRemaining: 5000,
+        stageOffset: 0,
+      }),
+    ).toBe(0);
+    expect(
+      measureApproach({
+        stageTop: 2000,
+        viewportHeight: 900,
+        scrollRemaining: 5000,
+        stageOffset: 0,
+      }),
+    ).toBe(0);
   });
 
-  it('ends as the stage reaches the top of the viewport, and stays ended below that', () => {
-    expect(measureApproach({ stageTop: 0, viewportHeight: 900, scrollRemaining: 5000 })).toBe(1);
-    expect(measureApproach({ stageTop: -400, viewportHeight: 900, scrollRemaining: 5000 })).toBe(1);
+  it('ends as the top of the section reaches the top of the viewport, and stays ended below that', () => {
+    expect(
+      measureApproach({ stageTop: 0, viewportHeight: 900, scrollRemaining: 5000, stageOffset: 0 }),
+    ).toBe(1);
+    expect(
+      measureApproach({
+        stageTop: -400,
+        viewportHeight: 900,
+        scrollRemaining: 5000,
+        stageOffset: 0,
+      }),
+    ).toBe(1);
   });
 
   it('ends where the stage stops when the page ends before the stage reaches the top', () => {
-    expect(measureApproach({ stageTop: 300, viewportHeight: 900, scrollRemaining: 0 })).toBe(1);
-    expect(measureApproach({ stageTop: 600, viewportHeight: 900, scrollRemaining: 300 })).toBe(0.5);
+    expect(
+      measureApproach({ stageTop: 300, viewportHeight: 900, scrollRemaining: 0, stageOffset: 0 }),
+    ).toBe(1);
+    expect(
+      measureApproach({ stageTop: 600, viewportHeight: 900, scrollRemaining: 300, stageOffset: 0 }),
+    ).toBe(0.5);
+  });
+
+  it('ends when the section fills the viewport, while the stage is still lower down', () => {
+    const section = { viewportHeight: 900, scrollRemaining: 5000, stageOffset: 450 };
+    expect(measureApproach({ ...section, stageTop: 900 })).toBe(0);
+    expect(measureApproach({ ...section, stageTop: 675 })).toBe(0.5);
+    expect(measureApproach({ ...section, stageTop: 450 })).toBe(1);
+    expect(measureApproach({ ...section, stageTop: 200 })).toBe(1);
+  });
+
+  it('ends at once when the stage sits a whole viewport below the section top', () => {
+    const section = { viewportHeight: 900, scrollRemaining: 5000, stageOffset: 1000 };
+    expect(measureApproach({ ...section, stageTop: 1200 })).toBe(0);
+    expect(measureApproach({ ...section, stageTop: 1000 })).toBe(1);
   });
 
   it('follows scroll directly in between', () => {
-    expect(measureApproach({ stageTop: 225, viewportHeight: 900, scrollRemaining: 5000 })).toBe(
-      0.75,
-    );
+    expect(
+      measureApproach({
+        stageTop: 225,
+        viewportHeight: 900,
+        scrollRemaining: 5000,
+        stageOffset: 0,
+      }),
+    ).toBe(0.75);
   });
 });
 

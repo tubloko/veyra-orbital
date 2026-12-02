@@ -4,9 +4,11 @@ type ApproachInput = {
   stageTop: number;
   viewportHeight: number;
   scrollRemaining: number;
+  // How far the top of the stage sits below the top of the section.
+  stageOffset: number;
 };
 
-export type ApproachUnit = 'kilometres' | 'metres';
+type ApproachUnit = 'kilometres' | 'metres';
 
 const startingDistanceMetres = 2000;
 // The station is about 18 units across, which makes one unit about four metres.
@@ -14,26 +16,33 @@ const metresPerUnit = 4;
 
 /*
  * The approach runs from 0, as the top of the model's stage enters the bottom of the viewport,
- * to 1, when the stage reaches the top, or wherever it stops if the page ends before that. It
- * follows scroll directly, with no smoothing.
+ * to 1, when the section fills the viewport, or wherever it stops if the page ends before that.
+ * It follows scroll directly, with no smoothing.
  */
 export function measureApproach({
   stageTop,
   viewportHeight,
   scrollRemaining,
+  stageOffset,
 }: ApproachInput): number {
-  const finalStageTop = Math.max(0, stageTop - scrollRemaining);
+  const finalStageTop = Math.max(stageOffset, stageTop - scrollRemaining);
   const travel = viewportHeight - finalStageTop;
-  return travel > 0 ? clamp((viewportHeight - stageTop) / travel, 0, 1) : 1;
+  if (travel <= 0) {
+    return stageTop <= finalStageTop ? 1 : 0;
+  }
+  return clamp((viewportHeight - stageTop) / travel, 0, 1);
 }
 
 export function measureApproachOnPage(stage: HTMLElement): number {
   const scrollRemaining =
     document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+  const stageTop = stage.getBoundingClientRect().top;
+  const sectionTop = stage.closest('section')?.getBoundingClientRect().top ?? stageTop;
   return measureApproach({
-    stageTop: stage.getBoundingClientRect().top,
+    stageTop,
     viewportHeight: window.innerHeight,
     scrollRemaining,
+    stageOffset: stageTop - sectionTop,
   });
 }
 
