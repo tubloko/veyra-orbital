@@ -1,3 +1,6 @@
+import { reservationPath } from './reservation';
+import { faqAnchorId } from './faq';
+
 export const missionsSectionId = 'missions';
 
 export const missionsCopy = {
@@ -25,7 +28,7 @@ export const tiers = [
       { term: 'Training before launch', value: 'Five days' },
       { term: 'Your cabin', value: 'Wake, Nadir or Prograde' },
     ],
-    action: 'Reserve as a Resident',
+    action: { label: 'Reserve as a Resident', href: reservationPath },
   },
   {
     id: 'walker',
@@ -46,7 +49,7 @@ export const tiers = [
       { term: 'Places per mission', value: 'Two' },
       { term: 'Everything in Resident', value: 'Included' },
     ],
-    action: 'Reserve as a Walker',
+    action: { label: 'Reserve as a Walker', href: reservationPath },
   },
   {
     id: 'charter',
@@ -65,6 +68,6 @@ export const tiers = [
       { term: 'Guests', value: 'Up to six' },
       { term: 'Crew aboard', value: 'Two' },
     ],
-    action: 'Reserve a Charter',
+    action: { label: 'Ask about a charter', href: `#${faqAnchorId('charter')}` },
   },
 ] as const;

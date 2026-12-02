@@ -7,7 +7,6 @@ import { missionsCopy, missionsSectionId, tiers } from '@/config/tiers';
 
 type Tier = (typeof tiers)[number];
 
-const reservationHref = '/reserve';
 const tierColumns = 'lg:grid-cols-12 lg:gap-x-gutter';
 
 function TierHeading({ tier }: { tier: Tier }) {
@@ -55,8 +54,8 @@ function TierDetail({ tier }: { tier: Tier }) {
           <p className="font-display text-display-3 font-light">{tier.price}</p>
           <p className="text-bone-muted">{tier.priceNote}</p>
         </div>
-        <ButtonLink href={reservationHref} variant="primary">
-          {tier.action}
+        <ButtonLink href={tier.action.href} variant="primary">
+          {tier.action.label}
         </ButtonLink>
       </div>
     </div>

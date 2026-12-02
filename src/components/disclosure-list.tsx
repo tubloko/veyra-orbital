@@ -1,8 +1,11 @@
+'use client';
+
 import * as Accordion from '@radix-ui/react-accordion';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 type DisclosureItem = {
   value: string;
+  id?: string;
   heading: ReactNode;
   content: ReactNode;
 };
@@ -13,18 +16,43 @@ type DisclosureListProps = {
   defaultValue?: string;
 };
 
+function findItemForHash(items: readonly DisclosureItem[]): DisclosureItem | undefined {
+  const hash = decodeURIComponent(window.location.hash.slice(1));
+  return hash === '' ? undefined : items.find((item) => item.id === hash);
+}
+
 export function DisclosureList({ items, headingLevel, defaultValue }: DisclosureListProps) {
   const Heading = `h${headingLevel}` as const;
+  const [openValue, setOpenValue] = useState(defaultValue ?? '');
+
+  useEffect(() => {
+    function openItemNamedByHash() {
+      const linkedItem = findItemForHash(items);
+      if (linkedItem !== undefined) {
+        setOpenValue(linkedItem.value);
+        document.getElementById(linkedItem.id ?? '')?.scrollIntoView();
+      }
+    }
+    openItemNamedByHash();
+    window.addEventListener('hashchange', openItemNamedByHash);
+    return () => window.removeEventListener('hashchange', openItemNamedByHash);
+  }, [items]);
 
   return (
     <Accordion.Root
       type="single"
       collapsible
-      defaultValue={defaultValue}
+      value={openValue}
+      onValueChange={setOpenValue}
       className="border-b border-hairline"
     >
       {items.map((item) => (
-        <Accordion.Item key={item.value} value={item.value} className="border-t border-hairline">
+        <Accordion.Item
+          key={item.value}
+          id={item.id}
+          value={item.value}
+          className="border-t border-hairline"
+        >
           <Accordion.Header asChild>
             <Heading>
               <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-gutter py-lg text-left lg:py-xl">

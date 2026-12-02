@@ -3,6 +3,10 @@ export const faqCopy = {
   title: 'The careful questions.',
 } as const;
 
+export function faqAnchorId(questionId: string) {
+  return `faq-${questionId}`;
+}
+
 export const faqQuestions = [
   {
     id: 'training',
@@ -21,6 +25,12 @@ export const faqQuestions = [
     question: 'What is included in the price?',
     answer:
       'Training, the flights up and down, your cabin and every meal at the table. Getting to the launch site is yours to arrange.',
+  },
+  {
+    id: 'charter',
+    question: 'Can we have the whole station?',
+    answer:
+      'Yes. Reserve one cabin and say in the notes that you want a charter. We arrange the rest with you.',
   },
   {
     id: 'contact',

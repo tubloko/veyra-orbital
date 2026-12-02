@@ -1,9 +1,10 @@
 import { DisclosureList } from '@/components/disclosure-list';
 import { SectionHeader } from '@/components/section-header';
-import { faqCopy, faqQuestions } from '@/config/faq';
+import { faqAnchorId, faqCopy, faqQuestions } from '@/config/faq';
 
 const items = faqQuestions.map((item) => ({
   value: item.id,
+  id: faqAnchorId(item.id),
   heading: <span className="font-display text-list-name font-light">{item.question}</span>,
   content: <p className="max-w-measure text-bone-muted">{item.answer}</p>,
 }));
