@@ -1,8 +1,8 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
-import { logServerError } from '@/logging/log-server-error';
 import { readDatabaseUrl } from './environment';
+import { logPoolErrors } from './log-pool-errors';
 import * as schema from './schema';
 
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -19,7 +19,7 @@ export function getDatabase(): Database {
       connectionTimeoutMillis: connectionTimeoutMilliseconds,
       query_timeout: queryTimeoutMilliseconds,
     });
-    pool.on('error', (error) => logServerError('Idle database connection failed', error));
+    logPoolErrors(pool);
     database = drizzle(pool, { schema });
   }
   return database;
