@@ -50,7 +50,9 @@ function drawWaitingStills() {
   isDrawScheduled = false;
   try {
     if (renderer === null && !isWebGlUnavailable) {
-      renderer = createHorizonRenderer(document.createElement('canvas'), drawWaitingStills);
+      renderer = createHorizonRenderer(document.createElement('canvas'), {
+        onContextRestored: drawWaitingStills,
+      });
       isWebGlUnavailable = renderer === null;
     }
     for (let request = waitingRequests[0]; request !== undefined; request = waitingRequests[0]) {

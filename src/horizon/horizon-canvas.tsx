@@ -17,7 +17,7 @@ type HorizonCanvasProps = {
   className?: string;
 };
 
-type CanvasState = 'pending' | 'painted' | 'unavailable';
+type CanvasState = 'pending' | 'painted' | 'lost' | 'unavailable';
 
 /*
  * The canvas exists only while it is on screen: its WebGL context is created when it enters
@@ -38,7 +38,7 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
     let canvas: HTMLCanvasElement | null = null;
     let renderer: HorizonRenderer | null = null;
     let isUnavailable = false;
-    let hasPainted = false;
+    let isShowingFrame = false;
     let frameRequest = 0;
 
     function draw() {
@@ -47,8 +47,9 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
         return;
       }
       const size = chooseRenderSizeForDisplay(container.clientWidth, container.clientHeight);
+      let isDrawn = false;
       try {
-        renderer.render(
+        isDrawn = renderer.render(
           describeCurrentFrame({
             elapsedMilliseconds: performance.now() - startedAt,
             aspectRatio: size.width / size.height,
@@ -59,8 +60,11 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
         showFallback(error);
         return;
       }
-      if (!hasPainted) {
-        hasPainted = true;
+      if (!isDrawn) {
+        return;
+      }
+      if (!isShowingFrame) {
+        isShowingFrame = true;
         setState('painted');
       }
       if (isAnimated) {
@@ -82,7 +86,10 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
       newCanvas.className =
         'absolute inset-0 size-full opacity-0 group-data-[state=painted]:opacity-100 motion-full:transition-opacity motion-full:duration-slow motion-full:ease-out';
       try {
-        renderer = createHorizonRenderer(newCanvas, requestDraw);
+        renderer = createHorizonRenderer(newCanvas, {
+          onContextLost: handleContextLost,
+          onContextRestored: requestDraw,
+        });
       } catch (error) {
         showFallback(error);
         return;
@@ -94,6 +101,13 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
       canvas = newCanvas;
       container.append(canvas);
       draw();
+    }
+
+    function handleContextLost() {
+      cancelAnimationFrame(frameRequest);
+      frameRequest = 0;
+      isShowingFrame = false;
+      setState('lost');
     }
 
     function showFallback(error?: unknown) {

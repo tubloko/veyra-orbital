@@ -64,6 +64,11 @@ function linkProgram(context: WebGLRenderingContext, octaveCount: number): Horiz
   return { program, positionLocation: context.getAttribLocation(program, 'position'), uniforms };
 }
 
+type ContextListeners = {
+  onContextLost?: () => void;
+  onContextRestored: () => void;
+};
+
 /*
  * Returns null when the browser cannot give the canvas a WebGL context. After a lost context
  * the renderer skips frames until the browser restores it, then calls onContextRestored so
@@ -71,16 +76,16 @@ function linkProgram(context: WebGLRenderingContext, octaveCount: number): Horiz
  */
 export function createHorizonRenderer(
   canvas: HTMLCanvasElement,
-  onContextRestored: () => void,
+  listeners: ContextListeners,
 ): HorizonRenderer | null {
   const context = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false });
-  return context === null ? null : bindRenderer(canvas, context, onContextRestored);
+  return context === null ? null : bindRenderer(canvas, context, listeners);
 }
 
 function bindRenderer(
   canvas: HTMLCanvasElement,
   context: WebGLRenderingContext,
-  onContextRestored: () => void,
+  { onContextLost, onContextRestored }: ContextListeners,
 ): HorizonRenderer {
   const spaceColor = parseHexColor(readThemeToken('color-night'));
   const programs = new Map<number, HorizonProgram>();
@@ -103,6 +108,7 @@ function bindRenderer(
   function handleContextLost(event: Event) {
     event.preventDefault();
     programs.clear();
+    onContextLost?.();
   }
 
   function handleContextRestored() {
