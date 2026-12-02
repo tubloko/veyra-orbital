@@ -84,7 +84,7 @@ export function HorizonCanvas({ describeFrame, isAnimated, className }: HorizonC
       }
       const newCanvas = document.createElement('canvas');
       newCanvas.className =
-        'absolute inset-0 size-full opacity-0 group-data-[state=painted]:opacity-100 motion-full:transition-opacity motion-full:duration-slow motion-full:ease-out';
+        'absolute inset-0 size-full opacity-0 group-data-[state=painted]:opacity-100 motion-full:group-data-[state=painted]:transition-opacity motion-full:group-data-[state=painted]:duration-slow motion-full:group-data-[state=painted]:ease-out';
       try {
         renderer = createHorizonRenderer(newCanvas, {
           onContextLost: handleContextLost,
