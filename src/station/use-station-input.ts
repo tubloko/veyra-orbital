@@ -22,9 +22,12 @@ const keyTurns: Record<string, readonly [yaw: number, pitch: number]> = {
 };
 
 /*
- * Drag turns the station 1:1, a click chooses the room under the pointer, a mouse over a room
- * highlights it, and arrow keys turn it while the viewport has focus. Vertical swipes stay with
- * the page through `touch-action: pan-y` on the viewport, so a touch drag only ever turns it.
+ * A mouse drag turns the station 1:1 around both axes, a click chooses the room under the
+ * pointer, a mouse over a room highlights it, and arrow keys turn it while the viewport has
+ * focus. Vertical movement of a touch belongs to the page, which scrolls through
+ * `touch-action: pan-y`; Chrome still sends a few pointer moves before it cancels the pointer,
+ * so a touch becomes a drag only once it is far enough sideways from where it started, and
+ * then turns the station around the vertical alone.
  */
 export function useStationInput({
   viewport,
@@ -39,7 +42,7 @@ export function useStationInput({
 
   useEffect(() => {
     const motion = motionRef.current;
-    const drag = { pointerId: -1, lastX: 0, lastY: 0, travelled: 0 };
+    const drag = { pointerId: -1, isTouch: false, startX: 0, lastX: 0, lastY: 0, travelled: 0 };
 
     function hover(roomId: StationRoomId | null) {
       if (roomId !== motion.hoveredRoomId) {
@@ -54,6 +57,8 @@ export function useStationInput({
         return;
       }
       drag.pointerId = event.pointerId;
+      drag.isTouch = event.pointerType === 'touch';
+      drag.startX = event.clientX;
       drag.lastX = event.clientX;
       drag.lastY = event.clientY;
       drag.travelled = 0;
@@ -68,10 +73,12 @@ export function useStationInput({
         return;
       }
       const deltaX = event.clientX - drag.lastX;
-      const deltaY = event.clientY - drag.lastY;
+      const deltaY = drag.isTouch ? 0 : event.clientY - drag.lastY;
       drag.lastX = event.clientX;
       drag.lastY = event.clientY;
-      drag.travelled += Math.abs(deltaX) + Math.abs(deltaY);
+      drag.travelled = drag.isTouch
+        ? Math.max(drag.travelled, Math.abs(event.clientX - drag.startX))
+        : drag.travelled + Math.abs(deltaX) + Math.abs(deltaY);
       if (drag.travelled <= clickTravelLimit) {
         return;
       }
@@ -95,15 +102,17 @@ export function useStationInput({
       }
       drag.pointerId = -1;
       const wasClick = event.type === 'pointerup' && drag.travelled <= clickTravelLimit;
-      motion.isDragging = false;
-      viewport.dataset.dragging = 'false';
+      if (motion.isDragging) {
+        motion.isDragging = false;
+        viewport.dataset.dragging = 'false';
+        draw();
+      }
       if (wasClick) {
         const roomId = findRoom(event.clientX, event.clientY);
         if (roomId !== null) {
           chooseRoom(roomId);
         }
       }
-      draw();
     }
 
     function handlePointerLeave(event: PointerEvent) {
