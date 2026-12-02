@@ -25,20 +25,21 @@ describe('describeHeroSunrise', () => {
   });
 
   it('lights tick 001 at 2160 ms', () => {
-    expect(sunriseAt(2159).isFirstSunriseLit).toBe(false);
-    expect(sunriseAt(2160).isFirstSunriseLit).toBe(true);
-    expect(sunriseAt(9000).isFirstSunriseLit).toBe(true);
+    expect(sunriseAt(0).millisecondsUntilFirstSunrise).toBe(2160);
+    expect(sunriseAt(2159).millisecondsUntilFirstSunrise).toBe(1);
+    expect(sunriseAt(2160).millisecondsUntilFirstSunrise).toBe(0);
+    expect(sunriseAt(9000).millisecondsUntilFirstSunrise).toBe(0);
   });
 
   it('scales the moment tick 001 lights with the duration', () => {
     expect(
-      describeHeroSunrise({ elapsedMilliseconds: 1079, durationMilliseconds: 1500 })
-        .isFirstSunriseLit,
-    ).toBe(false);
+      describeHeroSunrise({ elapsedMilliseconds: 0, durationMilliseconds: 1500 })
+        .millisecondsUntilFirstSunrise,
+    ).toBe(1080);
     expect(
       describeHeroSunrise({ elapsedMilliseconds: 1080, durationMilliseconds: 1500 })
-        .isFirstSunriseLit,
-    ).toBe(true);
+        .millisecondsUntilFirstSunrise,
+    ).toBe(0);
   });
 });
 

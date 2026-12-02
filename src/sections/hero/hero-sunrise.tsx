@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Tally } from '@/components/tally';
 import { heroCopy } from '@/config/hero';
 import type { HorizonFrame } from '@/horizon/horizon-canvas';
@@ -14,9 +14,7 @@ type HeroSunriseProps = {
   countClassName: string;
 };
 
-type TickState = 'undecided' | 'waitingForSunrise' | 'lit';
-
-const finishedSunrise = { sunriseProgress: 1, isFirstSunriseLit: true };
+const finishedSunrise = { sunriseProgress: 1, millisecondsUntilFirstSunrise: 0 };
 // Clouds drift by this many radians of surface rotation per millisecond.
 const cloudDriftPerMillisecond = 0.000012;
 
@@ -32,24 +30,29 @@ function hasEntranceBegun(element: HTMLElement | null): boolean {
  * The horizon behind the hero and the tally that counts its first sunrise. Without JavaScript,
  * WebGL or full motion, the sunrise is already over and tick 001 is lit. A lit tick never turns
  * off: if the count is already entering when the sunrise starts, only the horizon plays it.
+ * Otherwise the tick follows the sunrise's clock, so it lights even if no frame is drawn.
  */
 export function HeroSunrise({ countClassName }: HeroSunriseProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const sceneRef = useRef<HTMLDivElement>(null);
   const sunriseDurationRef = useRef<number | null>(null);
   const countRef = useRef<HTMLDivElement>(null);
-  const tickStateRef = useRef<TickState>('undecided');
+  const hasSunriseStartedRef = useRef(false);
+  const tickTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [isFirstSunriseLit, setIsFirstSunriseLit] = useState(true);
 
-  function followSunrise(isLitBySunrise: boolean) {
-    if (tickStateRef.current === 'undecided') {
-      const keepsLit = isLitBySunrise || hasEntranceBegun(countRef.current);
-      tickStateRef.current = keepsLit ? 'lit' : 'waitingForSunrise';
-      setIsFirstSunriseLit(keepsLit);
-    } else if (tickStateRef.current === 'waitingForSunrise' && isLitBySunrise) {
-      tickStateRef.current = 'lit';
-      setIsFirstSunriseLit(true);
+  useEffect(() => () => clearTimeout(tickTimerRef.current), []);
+
+  function startSunrise(millisecondsUntilFirstSunrise: number) {
+    hasSunriseStartedRef.current = true;
+    if (millisecondsUntilFirstSunrise === 0 || hasEntranceBegun(countRef.current)) {
+      return;
     }
+    setIsFirstSunriseLit(false);
+    tickTimerRef.current = setTimeout(
+      () => setIsFirstSunriseLit(true),
+      millisecondsUntilFirstSunrise,
+    );
   }
 
   function describeFrame({ elapsedMilliseconds, aspectRatio }: HorizonFrame) {
@@ -60,7 +63,9 @@ export function HeroSunrise({ countClassName }: HeroSunriseProps) {
           elapsedMilliseconds,
           durationMilliseconds: sunriseDurationRef.current,
         });
-    followSunrise(sunrise.isFirstSunriseLit);
+    if (!hasSunriseStartedRef.current) {
+      startSunrise(sunrise.millisecondsUntilFirstSunrise);
+    }
     const sceneHeight = sceneRef.current?.offsetHeight ?? window.innerHeight;
     return describeHeroHorizon({
       aspectRatio,

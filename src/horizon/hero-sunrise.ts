@@ -8,7 +8,7 @@ type HeroSunriseInput = {
 
 type HeroSunrise = {
   sunriseProgress: number;
-  isFirstSunriseLit: boolean;
+  millisecondsUntilFirstSunrise: number;
 };
 
 // Tick 001 lights at 2160 ms of the 3000 ms sunrise, as the sun clears the limb.
@@ -20,7 +20,10 @@ export function describeHeroSunrise({
 }: HeroSunriseInput): HeroSunrise {
   return {
     sunriseProgress: clamp(elapsedMilliseconds / durationMilliseconds, 0, 1),
-    isFirstSunriseLit: elapsedMilliseconds >= durationMilliseconds * firstSunriseLightsAt,
+    millisecondsUntilFirstSunrise: Math.max(
+      0,
+      durationMilliseconds * firstSunriseLightsAt - elapsedMilliseconds,
+    ),
   };
 }
 
