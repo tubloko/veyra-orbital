@@ -126,13 +126,15 @@ export function StationViewport({
   const isShown = status === 'shown';
   const hasScene = (status === 'loading' || isShown) && hasBeenOnScreen;
 
+  // The ring is drawn by a pseudo-element above the backdrop and the scrims, which would cover an
+  // outline. From 1024 px the stage reaches up behind the header, so the ring starts below it.
   return (
     <div
       ref={setViewport}
       tabIndex={isShown ? 0 : undefined}
       role={isShown ? 'group' : undefined}
       aria-label={isShown ? stationCopy.viewportLabel : undefined}
-      className="relative aspect-square max-h-station-viewport w-full touch-pan-y select-none focus-visible:outline-offset-[calc(-1*var(--spacing-xs))] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:max-h-none"
+      className="relative aspect-square max-h-station-viewport w-full touch-pan-y select-none focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-xs focus-visible:after:z-3 focus-visible:after:border-2 focus-visible:after:border-amber lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:max-h-none lg:focus-visible:after:top-4xl"
       data-shown={isShown}
     >
       <div className="absolute inset-0 mask-b-from-72%">
