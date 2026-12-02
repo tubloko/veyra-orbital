@@ -33,14 +33,24 @@ let isDrawScheduled = false;
 let isWebGlUnavailable = false;
 let releaseFrame = 0;
 
+const stillImageType = 'image/webp';
+const stillImageQuality = 0.92;
+
+// Browsers that cannot encode WebP return a PNG instead.
 function encodeImage(canvas: HTMLCanvasElement, request: StillRequest) {
-  canvas.toBlob((blob) => {
-    if (blob === null) {
-      request.reject(new Error(`The horizon still "${request.presetName}" could not be encoded.`));
-    } else {
-      request.resolve(URL.createObjectURL(blob));
-    }
-  });
+  canvas.toBlob(
+    (blob) => {
+      if (blob === null) {
+        request.reject(
+          new Error(`The horizon still "${request.presetName}" could not be encoded.`),
+        );
+      } else {
+        request.resolve(URL.createObjectURL(blob));
+      }
+    },
+    stillImageType,
+    stillImageQuality,
+  );
 }
 
 function releaseRenderer() {
