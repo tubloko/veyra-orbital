@@ -108,6 +108,7 @@
   --spacing-journey-length: 380vh;
   --spacing-journey-top: clamp(6.5rem, 17svh, 11rem);
   --spacing-journey-track: clamp(4rem, 12vw, 12rem);
+  --spacing-return-length: 200vh;
 
   --container-measure: 31em;
   --container-header: 68rem;

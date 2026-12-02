@@ -37,3 +37,9 @@ export const journeyCopy = {
   firstSunrise: 'Sunrise 001 of 112',
   progress: { start: 'Launch', end: 'Orbit' },
 } as const;
+
+export const journeyReturnCopy = {
+  label: 'Return',
+  sentence: 'You land on day eight, and the sky looks thicker than you remember.',
+  count: { current: 'Sunrise 112', total: 'of 112' },
+} as const;
