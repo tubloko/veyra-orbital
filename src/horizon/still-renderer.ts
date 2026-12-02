@@ -22,14 +22,16 @@ export type StillImage = {
 /*
  * Every still is drawn by one off-screen renderer and kept as an image URL per preset and
  * size while a still uses it. Requests made in the same task are drawn together, and the
- * renderer's WebGL context is released as soon as none is waiting. If the context is lost
- * mid-way, the waiting stills are drawn when the browser restores it.
+ * renderer's WebGL context is released once a whole frame passes with none waiting, so nearby
+ * batches share it. If the context is lost mid-way, the waiting stills are drawn when the
+ * browser restores it.
  */
 const stills = new Map<string, StillEntry>();
 const waitingRequests: StillRequest[] = [];
 let renderer: HorizonRenderer | null = null;
 let isDrawScheduled = false;
 let isWebGlUnavailable = false;
+let releaseFrame = 0;
 
 function encodeImage(canvas: HTMLCanvasElement, request: StillRequest) {
   canvas.toBlob((blob) => {
@@ -42,8 +44,16 @@ function encodeImage(canvas: HTMLCanvasElement, request: StillRequest) {
 }
 
 function releaseRenderer() {
+  cancelAnimationFrame(releaseFrame);
   renderer?.release();
   renderer = null;
+}
+
+function releaseRendererAfterIdleFrame() {
+  cancelAnimationFrame(releaseFrame);
+  releaseFrame = requestAnimationFrame(() => {
+    releaseFrame = requestAnimationFrame(releaseRenderer);
+  });
 }
 
 function drawWaitingStills() {
@@ -68,7 +78,7 @@ function drawWaitingStills() {
       }
       waitingRequests.shift();
     }
-    releaseRenderer();
+    releaseRendererAfterIdleFrame();
   } catch (error) {
     releaseRenderer();
     for (const request of waitingRequests.splice(0)) {
@@ -81,6 +91,7 @@ function queueStill(presetName: HorizonPresetName, size: RenderSize): Promise<st
   const imageUrl = new Promise<string | null>((resolve, reject) => {
     waitingRequests.push({ presetName, size, resolve, reject });
   });
+  cancelAnimationFrame(releaseFrame);
   if (!isDrawScheduled) {
     isDrawScheduled = true;
     setTimeout(drawWaitingStills);
