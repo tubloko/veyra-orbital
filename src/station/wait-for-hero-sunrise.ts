@@ -17,14 +17,40 @@ function pageLoadedAt(): number {
     : performance.now();
 }
 
-function wait(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+function findSunriseStart(): number | null {
+  const [start] = performance.getEntriesByName(heroSunriseStartMark, 'mark');
+  return start?.startTime ?? null;
+}
+
+// The hero fills the first screen of the page, so below that it is not drawn.
+function isHeroOffScreen(): boolean {
+  return window.scrollY >= window.innerHeight;
+}
+
+/* Waits for the given time, or until the page scrolls the hero off screen. */
+function waitWhileHeroIsOnScreen(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', handleScroll);
+      resolve();
+    };
+    const handleScroll = () => {
+      if (isHeroOffScreen()) {
+        finish();
+      }
+    };
+    const timer = setTimeout(finish, milliseconds);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+  });
 }
 
 /*
- * The hero's sunrise plays only with full motion, from the moment it marks its start. A hero that
- * has not started by the time the page has loaded is assumed to start then; if it marks a later
- * start while this waits, the wait is extended.
+ * The hero's sunrise plays only with full motion, from the moment it marks its start, and it
+ * matters only while the hero is on screen: after a link straight to a later section, or once
+ * the visitor has scrolled past the hero, nothing waits for it. A hero on screen that has not
+ * started by the time the page has loaded is assumed to start then; if it marks a later start
+ * while this waits, the wait is extended.
  */
 export async function waitForHeroSunrise(): Promise<void> {
   if (!document.documentElement.classList.contains('motion-full')) {
@@ -33,12 +59,10 @@ export async function waitForHeroSunrise(): Promise<void> {
   await waitForPageLoad();
   const loadedAt = pageLoadedAt();
   const duration = readThemeDuration('duration-sunrise');
-  const sunriseEndsAt = () => {
-    const [start] = performance.getEntriesByName(heroSunriseStartMark, 'mark');
-    return Math.max(start?.startTime ?? 0, loadedAt) + duration;
-  };
-  for (let remaining = sunriseEndsAt() - performance.now(); remaining > 0;) {
-    await wait(remaining);
+  const sunriseEndsAt = () => Math.max(findSunriseStart() ?? 0, loadedAt) + duration;
+  let remaining = sunriseEndsAt() - performance.now();
+  while (remaining > 0 && !isHeroOffScreen()) {
+    await waitWhileHeroIsOnScreen(remaining);
     remaining = sunriseEndsAt() - performance.now();
   }
 }
