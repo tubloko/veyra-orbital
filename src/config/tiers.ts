@@ -9,14 +9,14 @@ export const missionsCopy = {
   openByDefault: 'walker',
 } as const;
 
-/* Prices use non-breaking spaces so a price never wraps onto two lines. */
+/* Prices keep the amount and its unit together on one line. */
 export const tiers = [
   {
     id: 'resident',
     numeral: { parts: ['112'], spoken: '112' },
     name: 'Resident',
     summary: 'Every sunrise through glass.',
-    price: 'From\u00a0$2.8\u00a0million',
+    price: 'From $2.8\u00a0million',
     priceNote: 'Per guest, training and flights included',
     tallyCaption: 'Seven nights · 112 sunrises',
     tallyDescription: 'All 112 sunrises, seen from inside',
@@ -35,7 +35,7 @@ export const tiers = [
     numeral: { parts: ['111', '+', '1'], spoken: '111 plus 1' },
     name: 'Walker',
     summary: 'One sunrise from outside.',
-    price: 'From\u00a0$4.1\u00a0million',
+    price: 'From $4.1\u00a0million',
     priceNote: 'Per guest, training and flights included',
     tallyCaption: 'Seven nights · 111 inside, one outside',
     tallyDescription: '111 sunrises inside, one outside',
@@ -56,7 +56,7 @@ export const tiers = [
     numeral: { parts: ['112', '×', '6'], spoken: '112 times 6' },
     name: 'Charter',
     summary: 'The whole station is yours.',
-    price: 'From\u00a0$21\u00a0million',
+    price: 'From $21\u00a0million',
     priceNote: 'Per mission, up to six guests',
     tallyCaption: 'Seven nights · all four cabins',
     tallyDescription: 'All 112 sunrises, for six guests',
