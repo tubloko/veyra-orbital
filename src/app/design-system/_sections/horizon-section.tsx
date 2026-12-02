@@ -22,6 +22,13 @@ export function HorizonSection() {
           ))}
         </ul>
       </PreviewGroup>
+      <PreviewGroup title="With a text alternative">
+        <HorizonStill
+          preset="stationRowView"
+          alt="The Earth under cloud, seen from the cupola"
+          className="aspect-video max-w-header"
+        />
+      </PreviewGroup>
     </PreviewSection>
   );
 }

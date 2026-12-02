@@ -104,13 +104,15 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
   return (
     <div
       ref={containerRef}
+      role={alt === undefined ? undefined : 'img'}
+      aria-label={alt}
       aria-hidden={alt === undefined ? true : undefined}
       className={`relative overflow-hidden ${className ?? ''}`}
     >
       <HorizonFallback />
       {imageUrl === null ? null : (
         // eslint-disable-next-line @next/next/no-img-element -- a generated blob URL, which next/image cannot optimise
-        <img src={imageUrl} alt={alt ?? ''} className="absolute inset-0 size-full object-cover" />
+        <img src={imageUrl} alt="" className="absolute inset-0 size-full object-cover" />
       )}
     </div>
   );
