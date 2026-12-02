@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HorizonFallback } from './horizon-fallback';
 import type { HorizonPresetName } from './horizon-presets';
 import { chooseRenderSizeForDisplay } from './render-resolution';
-import { holdStillRenderer, renderHorizonStill } from './still-renderer';
+import { renderHorizonStill } from './still-renderer';
 
 type HorizonStillProps = {
   preset: HorizonPresetName;
@@ -27,25 +27,23 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
     if (container === null) {
       return;
     }
-    let letGoOfRenderer: (() => void) | null = null;
+    let isNearViewport = false;
     let isCurrent = true;
     let frameRequest = 0;
 
     function requestImage() {
       frameRequest = 0;
-      if (letGoOfRenderer === null || container === null || container.clientWidth === 0) {
+      if (!isNearViewport || container === null || container.clientWidth === 0) {
         return;
       }
       const size = chooseRenderSizeForDisplay(container.clientWidth, container.clientHeight);
-      renderHorizonStill(preset, size)?.then(
+      renderHorizonStill(preset, size).then(
         (url) => {
-          if (isCurrent) {
+          if (isCurrent && url !== null) {
             setImageUrl(url);
           }
         },
-        (error: unknown) => {
-          throw error;
-        },
+        (error: unknown) => reportError(error),
       );
     }
 
@@ -56,13 +54,8 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
     }
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        letGoOfRenderer ??= holdStillRenderer();
-        scheduleImage();
-      } else {
-        letGoOfRenderer?.();
-        letGoOfRenderer = null;
-      }
+      isNearViewport = entry?.isIntersecting ?? false;
+      scheduleImage();
     }, drawnWithinOneViewport);
     const resizeObserver = new ResizeObserver(scheduleImage);
     intersectionObserver.observe(container);
@@ -70,7 +63,6 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
 
     return () => {
       isCurrent = false;
-      letGoOfRenderer?.();
       cancelAnimationFrame(frameRequest);
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
