@@ -11,6 +11,9 @@ type HeroSunrise = {
   millisecondsUntilFirstSunrise: number;
 };
 
+// Marked on the performance timeline when the hero's sunrise starts, so later work can wait for it.
+export const heroSunriseStartMark = 'hero-sunrise-start';
+
 // Tick 001 lights at 2160 ms of the 3000 ms sunrise, as the sun clears the limb.
 const firstSunriseLightsAt = 0.72;
 

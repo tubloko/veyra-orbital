@@ -7,6 +7,7 @@ import { Journey } from '@/sections/journey/journey';
 import { JourneyReturn } from '@/sections/journey/journey-return';
 import { Missions } from '@/sections/missions/missions';
 import { StationRows } from '@/sections/station-rows/station-rows';
+import { StationSection } from '@/station/station-section';
 
 export default function HomePage() {
   return (
@@ -15,6 +16,7 @@ export default function HomePage() {
       <main id={mainContentId}>
         <Hero />
         <Journey />
+        <StationSection />
         <div className="mt-section-gap">
           <StationRows />
         </div>
