@@ -4,6 +4,24 @@
  * removed, so a utility that is not a token below does not exist.
  */
 
+/*
+ * Fallbacks for Fraunces. Its optical size axis makes display sizes much narrower than the
+ * system serifs, so they are scaled down to keep the hero title on the same lines while the
+ * font loads. 85% keeps the fallback narrower than Fraunces at 60 px and equal to it at 134 px.
+ */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Iowan Old Style'), local('Palatino Linotype'), local('Georgia');
+  size-adjust: 85%;
+}
+
+@font-face {
+  font-family: 'Fraunces Italic Fallback';
+  font-style: italic;
+  src: local('Iowan Old Style Italic'), local('Palatino Linotype Italic'), local('Georgia Italic');
+  size-adjust: 85%;
+}
+
 @theme static {
   --color-*: initial;
   --font-*: initial;

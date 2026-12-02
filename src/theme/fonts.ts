@@ -7,8 +7,8 @@ export const fraunces = localFont({
   style: 'normal',
   variable: '--font-fraunces',
   display: 'swap',
-  fallback: ['Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
-  adjustFontFallback: 'Times New Roman',
+  fallback: ['Fraunces Fallback', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+  adjustFontFallback: false,
 });
 
 export const frauncesItalic = localFont({
@@ -18,8 +18,14 @@ export const frauncesItalic = localFont({
   variable: '--font-fraunces-italic',
   display: 'swap',
   preload: false,
-  fallback: ['Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
-  adjustFontFallback: 'Times New Roman',
+  fallback: [
+    'Fraunces Italic Fallback',
+    'Iowan Old Style',
+    'Palatino Linotype',
+    'Georgia',
+    'serif',
+  ],
+  adjustFontFallback: false,
 });
 
 export const hankenGrotesk = localFont({
