@@ -64,7 +64,10 @@ export function DisclosureList({ items, headingLevel, defaultValue }: Disclosure
               </Accordion.Trigger>
             </Heading>
           </Accordion.Header>
-          <Accordion.Content className="pt-md pb-3xl motion-full:data-[state=open]:animate-panel-rise">
+          <Accordion.Content
+            forceMount
+            className="pt-md pb-3xl data-[state=closed]:hidden motion-full:data-[state=open]:animate-panel-rise no-script:data-[state=closed]:block"
+          >
             {item.content}
           </Accordion.Content>
         </Accordion.Item>
