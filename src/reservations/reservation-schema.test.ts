@@ -136,4 +136,12 @@ describe('parseReservationRequest', () => {
     expect(parseReservationRequest([validRequest]).success).toBe(false);
     expect(parseReservationRequest('text').success).toBe(false);
   });
+
+  it('rejects NUL characters and malformed text in free text fields', () => {
+    for (const field of ['fullName', 'notes', 'missionId']) {
+      expect(fieldsFor({ [field]: 'Ada\0Lovelace' })).toHaveProperty(field);
+      expect(fieldsFor({ [field]: 'Ada\uD800Lovelace' })).toHaveProperty(field);
+    }
+    expect(fieldsFor({ fullName: 'Ada 😀 Lovelace' })).toEqual({});
+  });
 });
