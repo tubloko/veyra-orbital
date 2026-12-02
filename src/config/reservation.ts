@@ -35,7 +35,7 @@ export const reservationCopy = {
   phoneHint: 'With the country code. Our flight surgeon calls every guest once.',
   notes: 'Notes',
   notesHint: 'Anything we should know before launch.',
-  trainingConsent: 'I can give five days to training in the two weeks before launch.',
+  trainingConsent: 'I can give the training my mission needs in the two weeks before launch.',
   trainingConsentRequired: 'Confirm that you can attend training. Nobody flies without it.',
   submit: 'Hold my cabin',
   retrySubmit: 'Try again',
