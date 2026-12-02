@@ -16,7 +16,12 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={fontVariableClassNames} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={fontVariableClassNames}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionPreferenceScript }} />
       </head>
