@@ -30,6 +30,8 @@ Values, copy and behaviour come from `docs/design/direction.md`: section 5 for m
 | `HorizonCanvas` | A live client component. Renders only while on screen and while the document is visible. Takes a function from time to parameters, so the hero and the journey can drive it                                                                                                                            |
 | `HorizonStill`  | Renders a preset once into an image through one shared off-screen renderer, cached by preset and size, so stills never create their own WebGL context. Decorative by default. Shows the static fallback from the prototype when WebGL is unavailable or until the image is ready, without layout shift |
 
+**Station-row stills.** Neither the direction nor the prototype defines them, so they reuse existing views reframed for 16:9: "Your cabin" uses the Prograde sunrise, "The view" the Cupola earth, and "The day" the Wake sunset. Only the framing changes; lighting and colour stay those of the source view. Decided during implementation on 2 December 2026.
+
 **Hero.** Layout, copy, entrance and sunrise as the direction describes. The text never waits for the shader or for JavaScript. The primary action links to the reservation route `/reserve`, which task 10 creates; the secondary link goes to `#station`. The tally shows sunrise 001 of 112. With reduced motion the sunrise is one still frame that changes only while scrolling. The header from task 03 sits over the hero.
 
 **Home page.** `src/app/page.tsx` contains the header and the hero inside `main`. Later tasks add their sections below it.
