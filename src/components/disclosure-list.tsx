@@ -17,8 +17,10 @@ type DisclosureListProps = {
 };
 
 function findItemForHash(items: readonly DisclosureItem[]): DisclosureItem | undefined {
-  const hash = decodeURIComponent(window.location.hash.slice(1));
-  return hash === '' ? undefined : items.find((item) => item.id === hash);
+  const { hash } = window.location;
+  return hash === ''
+    ? undefined
+    : items.find((item) => item.id !== undefined && hash === `#${item.id}`);
 }
 
 export function DisclosureList({ items, headingLevel, defaultValue }: DisclosureListProps) {
