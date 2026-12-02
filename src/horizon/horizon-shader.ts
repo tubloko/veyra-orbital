@@ -145,8 +145,9 @@ void main() {
   float sunHalo = 1.1 * exp(-sunDistance / 0.03)
     + 0.34 * exp(-sunDistance / 0.12)
     + 0.06 * exp(-sunDistance / 0.45);
+  // The streak lights the limb under a sun near it; under a high sun it would be a ring in space.
   float limbStreak = exp(-abs(altitude - max(sunElevation, 0.002)) / 0.005)
-    * exp(-arcDistance / 0.42) * 0.9;
+    * exp(-arcDistance / 0.42) * 0.9 * (1.0 - smoothstep(0.1, 0.3, sunElevation));
   light += sunColor * sunPresence
     * (sunCore + (sunHalo + limbStreak) * mix(0.22, 1.0, aboveLimb));
 
