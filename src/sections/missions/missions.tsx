@@ -7,7 +7,7 @@ import { missionsCopy, missionsSectionId, tiers } from '@/config/tiers';
 
 type Tier = (typeof tiers)[number];
 
-const tierColumns = 'lg:grid-cols-12 lg:gap-x-gutter';
+const tierColumns = 'lg:grid-cols-[5fr_4fr_3fr] lg:gap-x-gutter';
 
 function TierHeading({ tier }: { tier: Tier }) {
   const [leading, operator, trailing] = tier.numeral.parts;
@@ -16,7 +16,7 @@ function TierHeading({ tier }: { tier: Tier }) {
     <span className={`grid gap-xs lg:items-baseline ${tierColumns}`}>
       <span
         aria-hidden="true"
-        className="font-display text-numeral font-light text-bone-muted transition-hover group-hover:text-bone group-data-[state=open]:text-bone lg:col-span-5"
+        className="font-display text-numeral font-light text-bone-muted transition-hover group-hover:text-bone group-data-[state=open]:text-bone"
       >
         {leading}
         {operator === undefined ? null : (
@@ -25,10 +25,8 @@ function TierHeading({ tier }: { tier: Tier }) {
         {trailing}
       </span>
       <span className="sr-only">{tier.numeral.spoken}</span>
-      <span className="pr-2xl font-display text-display-3 font-light lg:col-span-4">
-        {tier.name}
-      </span>
-      <span className="pr-2xl text-bone-muted lg:col-span-3">{`${tier.summary} ${tier.price}`}</span>
+      <span className="pr-2xl font-display text-display-3 font-light">{tier.name}</span>
+      <span className="pr-2xl text-bone-muted">{`${tier.summary} ${tier.price}`}</span>
     </span>
   );
 }
@@ -36,7 +34,7 @@ function TierHeading({ tier }: { tier: Tier }) {
 function TierDetail({ tier }: { tier: Tier }) {
   return (
     <div className={`grid gap-xl lg:pt-xs ${tierColumns}`}>
-      <div className="grid content-start gap-lg lg:col-span-5">
+      <div className="grid content-start gap-lg">
         <p className="text-label text-bone-muted uppercase">{tier.tallyCaption}</p>
         <Tally
           litTicks={tier.litTicks}
@@ -45,11 +43,11 @@ function TierDetail({ tier }: { tier: Tier }) {
           description={tier.tallyDescription}
         />
       </div>
-      <div className="grid content-start gap-xl lg:col-span-4">
+      <div className="grid content-start gap-xl">
         <p className="max-w-measure text-lead">{tier.description}</p>
         <FactList facts={tier.facts} />
       </div>
-      <div className="grid content-start justify-items-start gap-lg lg:col-span-3">
+      <div className="grid content-start justify-items-start gap-lg">
         <div className="grid gap-xs">
           <p className="font-display text-display-3 font-light">{tier.price}</p>
           <p className="text-bone-muted">{tier.priceNote}</p>
