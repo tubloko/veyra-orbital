@@ -11,14 +11,14 @@
  */
 @font-face {
   font-family: 'Fraunces Fallback';
-  src: local('Iowan Old Style'), local('Palatino Linotype'), local('Georgia');
+  src: local('Palatino Linotype'), local('Georgia');
   size-adjust: 85%;
 }
 
 @font-face {
   font-family: 'Fraunces Italic Fallback';
   font-style: italic;
-  src: local('Iowan Old Style Italic'), local('Palatino Linotype Italic'), local('Georgia Italic');
+  src: local('Palatino Linotype Italic'), local('Georgia Italic');
   size-adjust: 85%;
 }
 
