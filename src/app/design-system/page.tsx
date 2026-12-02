@@ -6,6 +6,7 @@ import { mainContentId } from '@/config/navigation';
 import { ColourSection } from './_sections/colour-section';
 import { ControlsSection } from './_sections/controls-section';
 import { DisclosureSection } from './_sections/disclosure-section';
+import { HorizonSection } from './_sections/horizon-section';
 import { MotionStatus } from './_sections/motion-status';
 import { SpacingSection } from './_sections/spacing-section';
 import { StructureSection } from './_sections/structure-section';
@@ -40,6 +41,7 @@ export default function DesignSystemPage() {
         <SpacingSection />
         <ControlsSection />
         <TallySection />
+        <HorizonSection />
         <StructureSection />
         <DisclosureSection />
       </main>

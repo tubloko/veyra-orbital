@@ -12,6 +12,17 @@ export const horizonSpectrum = {
   deep: '#08124d',
 } as const;
 
+export const horizonSurface = {
+  ocean: '#040d21',
+  cloudShade: '#9e9e9e',
+  cloudTop: '#ffffff',
+  lowSunlight: '#ff5c1a',
+  highSunlight: '#ffebcc',
+  earthshine: '#1a3d99',
+  lowSun: '#ff8029',
+  highSun: '#fff0d6',
+} as const;
+
 export const stationLights = {
   sun: '#ffd6a8',
   hemisphereSky: '#14161c',

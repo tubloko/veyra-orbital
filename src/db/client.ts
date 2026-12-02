@@ -1,3 +1,4 @@
+import { attachDatabasePool } from '@vercel/functions';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
@@ -20,6 +21,7 @@ export function getDatabase(): Database {
       query_timeout: queryTimeoutMilliseconds,
     });
     logPoolErrors(pool);
+    attachDatabasePool(pool);
     database = drizzle(pool, { schema });
   }
   return database;
