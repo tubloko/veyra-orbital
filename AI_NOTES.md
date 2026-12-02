@@ -47,3 +47,7 @@ The reservation endpoint passed every concurrency test: twenty simultaneous requ
 ### Committing past a failing check (task 06)
 
 While fixing the review findings, the implementing agent chained its commands with `;`, saw a type error and committed anyway. Two commits on `main` do not pass the type check on their own; the next commit fixes them. In the same round, a shell heredoc turned the escape `\0` into a real NUL byte inside a source file, which the agent noticed when git started treating the file as binary. The project does not rewrite history, so both mistakes stay visible, each followed by its fix.
+
+### Parallel agents started from the wrong commit (tasks 04 and 10)
+
+The lead session started two implementing agents in automatically created git worktrees. Those worktrees were branched from the last pushed commit, not from the local `main`, so they had neither the task specs nor the theme and components. One agent noticed the missing spec, tried to fast-forward its branch, was refused by the permission system and stopped to report instead of working around the refusal. The other had already started. The lead session stopped it, created both worktrees from local `main` itself and restarted the tasks. Nothing had been implemented on the wrong base.
