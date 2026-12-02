@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Tally } from '@/components/tally';
+import { SunriseCount } from '@/components/sunrise-count';
 import { tickCount } from '@/components/describe-tally';
 import { journeyReturnCopy } from '@/config/journey';
 import type { HorizonFrame } from '@/horizon/horizon-canvas';
@@ -76,14 +76,7 @@ export function JourneyReturn() {
             {sentence}
           </h2>
         </div>
-        <div className="mt-2xl grid gap-sm">
-          <p className="text-label text-bone-muted uppercase">
-            <strong className="font-medium text-bone">{count.current}</strong> {count.total}
-          </p>
-          <div aria-hidden="true">
-            <Tally litTicks={tickCount} description={`${count.current} ${count.total}`} />
-          </div>
-        </div>
+        <SunriseCount current={count.current} total={count.total} litTicks={tickCount} />
       </div>
     </section>
   );

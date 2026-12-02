@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Tally } from '@/components/tally';
+import { SunriseCount } from '@/components/sunrise-count';
 import { heroCopy } from '@/config/hero';
 import type { HorizonFrame } from '@/horizon/horizon-canvas';
 import { HorizonCanvas } from '@/horizon/horizon-canvas';
@@ -87,14 +87,13 @@ export function HeroSunrise({ countClassName }: HeroSunriseProps) {
         />
         <div className="absolute inset-x-0 bottom-0 h-[22%] bg-linear-to-t from-night to-transparent" />
       </div>
-      <div ref={countRef} className={`mt-2xl grid gap-sm ${countClassName}`}>
-        <p className="text-label text-bone-muted uppercase">
-          <strong className="font-medium text-bone">{current}</strong> {total}
-        </p>
-        <div aria-hidden="true">
-          <Tally litTicks={isFirstSunriseLit ? 1 : 0} description={`${current} ${total}`} />
-        </div>
-      </div>
+      <SunriseCount
+        ref={countRef}
+        current={current}
+        total={total}
+        litTicks={isFirstSunriseLit ? 1 : 0}
+        className={countClassName}
+      />
     </>
   );
 }
