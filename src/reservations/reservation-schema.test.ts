@@ -136,7 +136,6 @@ describe('parseReservationRequest', () => {
     expect(parseReservationRequest([validRequest]).success).toBe(false);
     expect(parseReservationRequest('text').success).toBe(false);
   });
-
   it('rejects NUL characters and malformed text in free text fields', () => {
     for (const field of ['fullName', 'notes', 'missionId']) {
       expect(fieldsFor({ [field]: 'Ada\0Lovelace' })).toHaveProperty(field);
@@ -152,5 +151,13 @@ describe('parseReservationRequest', () => {
       success: true,
       details: { phone: undefined, notes: undefined },
     });
+  });
+
+  it('allows only the literal space and one leading plus in a phone number', () => {
+    expect(fieldsFor({ phone: '555\n123\n4567' })).toHaveProperty('phone');
+    expect(fieldsFor({ phone: '555\t123\t4567' })).toHaveProperty('phone');
+    expect(fieldsFor({ phone: '555\u00A0123\u00A04567' })).toHaveProperty('phone');
+    expect(fieldsFor({ phone: '++15551234567' })).toHaveProperty('phone');
+    expect(fieldsFor({ phone: '+1 555 123 4567' })).toEqual({});
   });
 });
