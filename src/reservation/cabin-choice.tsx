@@ -14,6 +14,7 @@ type CabinChoiceProps = {
   onChoose: (cabinId: CabinId) => void;
   message?: string;
   showDescriptions: boolean;
+  isDisabled?: boolean;
 };
 
 export function CabinChoice({
@@ -23,11 +24,13 @@ export function CabinChoice({
   onChoose,
   message,
   showDescriptions,
+  isDisabled = false,
 }: CabinChoiceProps) {
   return (
     <RadioGroup
       legend={`${reservationCopy.cabinLegend} on ${mission.id.toUpperCase()}`}
       message={message}
+      isDisabled={isDisabled}
     >
       {cabins.map((cabin) => {
         const units = findCabinUnits(mission, cabin.id);

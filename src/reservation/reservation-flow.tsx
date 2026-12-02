@@ -18,7 +18,10 @@ import { describeSoldOutNotice } from './sold-out-notice';
 import { ReservationSummary } from './reservation-summary';
 import { StepCabin } from './step-cabin';
 import { StepDeparture } from './step-departure';
+import { StepGuests } from './step-guests';
+import type { ConfirmedReservation } from './interpret-reservation-response';
 import { useReservationProgress } from './reservation-progress';
+import { useIsClient } from './use-is-client';
 import { useMissions } from './use-missions';
 
 function createStepHref(stepId: StepId): string {
@@ -31,6 +34,7 @@ function parseCabinId(value: string | null): CabinId | undefined {
 
 export function ReservationFlow() {
   const router = useRouter();
+  const isClient = useIsClient();
   const searchParams = useSearchParams();
   const { progress: storedProgress, updateProgress } = useReservationProgress();
   const { state: missionsState, reload: reloadMissions } = useMissions();
@@ -46,10 +50,14 @@ export function ReservationFlow() {
   const mission = missions?.find(({ id }) => id === progress.missionId);
 
   const titleReference = useRef<HTMLHeadingElement>(null);
-  const previousStep = useRef(step);
+  const previousStep = useRef<StepId | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [unavailableCabinId, setUnavailableCabinId] = useState<CabinId>();
 
   useEffect(() => {
+    if (!isClient) {
+      return;
+    }
     const cabinParameter = searchParams.get('cabin');
     if (cabinParameter !== null) {
       const cabinId = parseCabinId(cabinParameter);
@@ -60,19 +68,57 @@ export function ReservationFlow() {
     if (cabinParameter !== null || searchParams.get('step') !== step) {
       router.replace(createStepHref(step));
     }
-  }, [router, searchParams, step, updateProgress]);
+  }, [isClient, router, searchParams, step, updateProgress]);
 
   useEffect(() => {
-    if (previousStep.current !== step) {
-      previousStep.current = step;
+    if (!isClient) {
+      return;
+    }
+    const isFirstStep = previousStep.current === null;
+    const hasChanged = previousStep.current !== step;
+    previousStep.current = step;
+    if (hasChanged && !isFirstStep) {
       titleReference.current?.focus();
       setAnnouncement(`Step ${stepIndex + 1} of ${reservationSteps.length}. ${stepTitle}`);
     }
-  }, [step, stepIndex, stepTitle]);
+  }, [isClient, step, stepIndex, stepTitle]);
 
   function goToStep(nextStep: StepId) {
     router.push(createStepHref(nextStep));
   }
+
+  function chooseCabin(cabinId: CabinId) {
+    setUnavailableCabinId(undefined);
+    updateProgress((current) => ({ ...current, cabinId }));
+  }
+
+  function confirm(reservation: ConfirmedReservation) {
+    if (mission === undefined) {
+      return;
+    }
+    updateProgress((current) => ({
+      ...current,
+      confirmation: {
+        ...reservation,
+        departsOn: mission.departsOn,
+        returnsOn: mission.returnsOn,
+      },
+    }));
+    goToStep('confirmation');
+  }
+
+  function returnToCabinChoice(cabinId: CabinId) {
+    setUnavailableCabinId(cabinId);
+    updateProgress((current) => ({ ...current, cabinId: undefined }));
+    reloadMissions();
+    router.replace(createStepHref('cabin'));
+  }
+
+  const noticeCabinId = soldOutCabinId ?? unavailableCabinId;
+  const notice =
+    noticeCabinId === undefined || mission === undefined || missions === undefined
+      ? undefined
+      : describeSoldOutNotice(noticeCabinId, mission, missions);
 
   function renderStep() {
     if (missionsState.status !== 'ready') {
@@ -88,6 +134,20 @@ export function ReservationFlow() {
         />
       );
     }
+    if (step === 'guests' && progress.cabinId !== undefined) {
+      return (
+        <StepGuests
+          mission={mission}
+          missions={missionsState.missions}
+          cabinId={progress.cabinId}
+          progress={progress}
+          notice={notice}
+          onChooseCabin={chooseCabin}
+          onConfirmed={confirm}
+          onCabinUnavailable={returnToCabinChoice}
+        />
+      );
+    }
     return (
       <>
         <ReservationSummary mission={mission} />
@@ -95,12 +155,8 @@ export function ReservationFlow() {
           mission={mission}
           missions={missionsState.missions}
           selectedCabinId={progress.cabinId}
-          notice={
-            soldOutCabinId === undefined
-              ? undefined
-              : describeSoldOutNotice(soldOutCabinId, mission, missionsState.missions)
-          }
-          onChoose={(cabinId) => updateProgress((current) => ({ ...current, cabinId }))}
+          notice={notice}
+          onChoose={chooseCabin}
           onContinue={() => goToStep('guests')}
         />
       </>

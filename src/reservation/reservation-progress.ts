@@ -4,12 +4,35 @@ import { cabins } from '@/config/cabins';
 
 const storageKey = 'veyra-reservation';
 
+const guestDraftSchema = z.object({
+  fullName: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  notes: z.string(),
+  guestCount: z.number().int(),
+  trainingConsent: z.boolean(),
+});
+
+const confirmationSchema = z.object({
+  reference: z.string(),
+  missionId: z.string(),
+  cabinId: z.enum(cabins.map(({ id }) => id)),
+  guestCount: z.number().int(),
+  departsOn: z.iso.date(),
+  returnsOn: z.iso.date(),
+});
+
 const progressSchema = z.object({
   missionId: z.string().optional(),
   cabinId: z.enum(cabins.map(({ id }) => id)).optional(),
+  guest: guestDraftSchema.optional(),
+  submissionId: z.uuid().optional(),
+  confirmation: confirmationSchema.optional(),
 });
 
 export type ReservationProgress = z.output<typeof progressSchema>;
+export type GuestDraft = z.output<typeof guestDraftSchema>;
+export type Confirmation = z.output<typeof confirmationSchema>;
 
 export function parseProgress(serialized: string | null): ReservationProgress {
   if (serialized === null) {

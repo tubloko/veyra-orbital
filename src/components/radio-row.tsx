@@ -6,7 +6,7 @@ type RadioRowProps = Omit<
 > & {
   title: ReactNode;
   detail?: ReactNode;
-  status: string;
+  status?: string;
   isUnavailable?: boolean;
   visual?: ReactNode;
   titleSize?: 'list' | 'display';
@@ -31,6 +31,10 @@ export function RadioRow({
   const titleId = `${rowId}-title`;
   const detailId = `${rowId}-detail`;
   const statusId = `${rowId}-status`;
+  const describedBy =
+    [detail === undefined ? undefined : detailId, status === undefined ? undefined : statusId]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <label
@@ -42,7 +46,7 @@ export function RadioRow({
         type="radio"
         disabled={disabled || isUnavailable}
         aria-labelledby={titleId}
-        aria-describedby={detail === undefined ? statusId : `${detailId} ${statusId}`}
+        aria-describedby={describedBy}
         className="grid size-selector shrink-0 cursor-[inherit] appearance-none place-content-center rounded-circle border border-bone-faint bg-transparent transition-hover group-data-[unavailable=true]/row:border-dashed before:size-xs before:scale-0 before:rounded-circle before:bg-amber checked:border-amber checked:before:scale-100 hover:border-bone-muted"
       />
       {visual}
@@ -50,7 +54,7 @@ export function RadioRow({
         <span className="grid gap-2xs">
           <span
             id={titleId}
-            className={`font-display font-light group-data-[unavailable=true]/row:text-bone-faint group-data-[unavailable=true]/row:line-through ${titleSizeClassNames[titleSize]}`}
+            className={`font-display font-light group-has-disabled/row:text-bone-faint group-data-[unavailable=true]/row:line-through ${titleSizeClassNames[titleSize]}`}
           >
             {title}
           </span>
@@ -60,9 +64,11 @@ export function RadioRow({
             </span>
           )}
         </span>
-        <span id={statusId} className="text-hint text-bone-muted">
-          {status}
-        </span>
+        {status === undefined ? null : (
+          <span id={statusId} className="text-hint text-bone-muted">
+            {status}
+          </span>
+        )}
       </span>
     </label>
   );
