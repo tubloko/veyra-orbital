@@ -16,3 +16,4 @@ next-env.d.ts
 .neon
 .claude/worktrees/
 .vercel
+video/output/
