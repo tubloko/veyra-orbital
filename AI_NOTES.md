@@ -31,3 +31,11 @@ The workflow was meant to give every commit on `main` a result. The implementing
 ### A lint rule that no longer exists (task 01)
 
 The implementing agent first configured `unicorn/prevent-abbreviations` from memory. The installed version of the plugin had replaced it, and ESLint rejected the configuration. The agent read the installed package, found `unicorn/name-replacements`, and used that instead.
+
+### A database pool that worked only when everything went well (task 05)
+
+The implementing agent met the criterion "an unreachable database returns a 500 response" by testing a refused connection, which fails at once. The reviewing agent also tried a server that accepts connections and never answers, and the endpoint hung for more than 150 seconds. It then closed an idle connection from the server side, and a plain Node.js process crashed on the unhandled error. The pool now has connection and query time limits and logs idle connection errors.
+
+### Tests that passed for the wrong reason (task 05)
+
+The test for ordering missions by departure used the identifiers `earlier` and `later`, which are also in alphabetical order. The reviewing agent removed the ordering by date and every test still passed. The identifiers now sort the opposite way. The same review found that a time-zone bug in date handling would have gone unnoticed on a machine running in UTC, so the dates are now tested in two time zones.
