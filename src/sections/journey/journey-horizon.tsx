@@ -4,6 +4,7 @@ import { HorizonCanvas, type HorizonFrame } from '@/horizon/horizon-canvas';
 import type { HorizonParameters } from '@/horizon/horizon-parameters';
 import { HorizonStill } from '@/horizon/horizon-still';
 import { coverStills, type CoverStill } from './cover-still';
+import { SceneShade } from './scene-shade';
 
 type JourneyHorizonProps = {
   isLive: boolean;
@@ -12,10 +13,10 @@ type JourneyHorizonProps = {
 };
 
 /*
- * The live canvas over the cover still nearest to the current climb. Outside the pin the scene
- * is at the very start or past the end of the climb, which the launch and orbit stills show
- * exactly; during a hand-over the nearest still stands in until the canvas draws, and the canvas
- * then appears at once.
+ * The live canvas of a scrubbed scene, over the cover still nearest to the scene's climb. Outside
+ * its pin a scene is at the very start or past the end of the climb, which the launch and orbit
+ * stills show exactly; during a hand-over the nearest still stands in until the canvas draws, and
+ * the canvas then appears at once.
  */
 export function JourneyHorizon({ isLive, coverStill, describeFrame }: JourneyHorizonProps) {
   return (
@@ -36,8 +37,7 @@ export function JourneyHorizon({ isLive, coverStill, describeFrame }: JourneyHor
           className="absolute inset-0 horizon-appears-at-once"
         />
       ) : null}
-      <div className="absolute inset-0 bg-linear-to-b from-night from-2% to-transparent to-46%" />
-      <div className="absolute inset-0 bg-linear-to-t from-night to-transparent to-14%" />
+      <SceneShade />
     </div>
   );
 }
