@@ -20,4 +20,14 @@ Added as the work progresses. The first one is [CLAUDE.md](CLAUDE.md) itself.
 
 ## Where Claude got it wrong
 
-Nothing recorded yet.
+### A check that passed in one browser and failed in another (task 01)
+
+The implementing agent reported that the page had no console errors. The reviewing agent loaded the same page in a fresh Chrome profile and found a 404 error for the missing favicon. The fix was a placeholder icon. The first check had used a browser that did not show the failed request.
+
+### Continuous integration that could skip commits (task 01)
+
+The workflow was meant to give every commit on `main` a result. The implementing agent turned off cancellation of running jobs, but all pushes still shared one concurrency group, and GitHub cancels an older pending run when a newer one queues. The reviewing agent found this by comparing the workflow with the GitHub documentation. Each push now has its own group.
+
+### A lint rule that no longer exists (task 01)
+
+The implementing agent first configured `unicorn/prevent-abbreviations` from memory. The installed version of the plugin had replaced it, and ESLint rejected the configuration. The agent read the installed package, found `unicorn/name-replacements`, and used that instead.
