@@ -28,7 +28,7 @@ export function FieldFrame({
     >
       <label
         htmlFor={controlId}
-        className="text-navigation text-bone-muted transition-hover group-focus-within/field:text-amber group-data-[invalid=true]/field:text-ember"
+        className="text-navigation text-bone-muted transition-hover group-focus-within/field:text-amber group-has-disabled/field:text-bone-faint group-data-[invalid=true]/field:text-ember"
       >
         {label}
         {isOptional ? <span className="text-bone-faint"> (optional)</span> : null}
