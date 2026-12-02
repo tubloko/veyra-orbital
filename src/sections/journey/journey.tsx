@@ -13,7 +13,6 @@ import { useExclusiveCanvas } from './use-exclusive-canvas';
 import { usePinnedScroll } from './use-pinned-scroll';
 
 const orbitStillFromProgress = 0.5;
-const firstSunriseAfterProgress = 0.93;
 
 const stageClassName =
   'grid max-w-journey-stage gap-lg [--caption-visibility:0] first:[--caption-visibility:1] motion-full:absolute motion-full:top-0 motion-full:left-0 motion-full:block motion-full:max-w-journey-caption motion-full:translate-y-[calc((1_-_var(--caption-visibility))_*_var(--distance-caption))] motion-full:opacity-(--caption-visibility) motion-full:will-change-[opacity,translate]';
@@ -36,16 +35,17 @@ export function Journey() {
   const { isCanvasMounted, followScene } = useExclusiveCanvas();
 
   usePinnedScroll(sectionRef, sceneRef, !prefersReducedMotion, (scroll: PinnedScroll) => {
-    const { climb, altitudeKilometres, captionVisibility } = mapJourneyProgress(scroll.progress);
+    const position = mapJourneyProgress(scroll.progress);
     if (altitudeRef.current !== null) {
-      altitudeRef.current.textContent = String(Math.round(altitudeKilometres));
+      altitudeRef.current.textContent = String(Math.round(position.altitudeKilometres));
     }
-    climbRef.current?.style.setProperty('--journey-climb', String(climb));
+    climbRef.current?.style.setProperty('--journey-climb', String(position.climb));
     stageRefs.current.forEach((stage, stageIndex) => {
-      stage?.style.setProperty('--caption-visibility', String(captionVisibility[stageIndex] ?? 0));
+      const visibility = position.captionVisibility[stageIndex] ?? 0;
+      stage?.style.setProperty('--caption-visibility', String(visibility));
     });
     setIsAtOrbit(scroll.progress >= orbitStillFromProgress);
-    setIsFirstSunriseLit(scroll.progress > firstSunriseAfterProgress);
+    setIsFirstSunriseLit(position.isFirstSunriseLit);
     followScene(scroll.isSceneAlone);
   });
 
