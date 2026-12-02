@@ -14,9 +14,56 @@ Claude Code is the main tool for this project. The working rules are in [CLAUDE.
 
 Implementation and review are separated on purpose: a reviewer who has not seen the implementer's reasoning judges only the spec and the code.
 
+After two review rounds the lead session settles whatever is still open itself, and verifies the final fixes by reading the diff and running the checks, so the loop always ends.
+
+### Who did what
+
+| Part                                    | Spec        | Implementation  | Review                      |
+| --------------------------------------- | ----------- | --------------- | --------------------------- |
+| Plan, conventions, task specs, merges   | Lead (Opus) | Lead (Opus)     | The author                  |
+| 01 Scaffold, lint, CI                   | Lead        | Sonnet subagent | Opus subagent               |
+| 02 Design direction and prototype       | Lead        | Fable subagent  | The author, who approved it |
+| 03 Theme and shared components          | Lead        | Sonnet subagent | Opus subagent               |
+| 04 Horizon shader and hero              | Lead        | Opus subagent   | Opus subagent               |
+| 05 and 06 Database and reservation API  | Lead        | Sonnet subagent | Opus subagent               |
+| 07 and 08b Interactive station, docking | Lead        | Opus subagent   | Opus subagent               |
+| 08 Scroll-driven journey                | Lead        | Opus subagent   | Opus subagent               |
+| 09 Landing sections and copy            | Lead        | Sonnet subagent | Opus subagent               |
+| 10 Reservation flow                     | Lead        | Sonnet subagent | Opus subagent               |
+| 12 End-to-end test                      | Lead        | Sonnet subagent | Lead, then CI on GitHub     |
+| README and these notes                  | Lead        | Lead            | The author                  |
+
+Parallel tasks ran in separate git worktrees and were merged into `main` with merge commits, so the history shows every branch as it happened.
+
 ## Key prompts
 
-Added as the work progresses. The first one is [CLAUDE.md](CLAUDE.md) itself.
+The author wrote to Claude in Ukrainian; the first three are translated, the last two are quoted from the lead session's prompts to subagents.
+
+**1. Starting the project.**
+
+> Here is the test task. Read it first, then we will build a plan.
+
+The lead session read the brief, checked the tools on the machine, and asked one question before planning: when the task arrived, because that set the deadline.
+
+**2. The working agreement.** The author's reply to the first plan, which became [CLAUDE.md](CLAUDE.md):
+
+> CLAUDE.md: at minimum the conventions such as DRY, SOLID, KISS, think what else. Self-documenting code, full variable names except for commonly accepted abbreviations. Lint and Prettier of course. Files at most 400 lines, more only for configuration or uniform data. No AI comments in the code, only what is necessary. We can try TDD, but no tests for the sake of tests. Set up CI. The way we work: we approve a plan (if a library exists for something, we use it), you write a spec, an independent subagent implements it strictly (it can be Sonnet), an independent subagent reviews it, and so on in a loop until done. Write down commit rules; they ask for no squashing, so commit every time and split the plan into such parts. Theme and components are a shared configuration, everything in one place. Every file in the repository is in English only.
+
+**3. The design.**
+
+> After the plan is approved, ask a Fable subagent to make us a "wow" design.
+
+The lead session turned this into a spec with the audience, the starting idea of 112 sunrises, quality references, things to avoid, the five moments to prototype and the acceptance criteria. The result is [docs/design/direction.md](docs/design/direction.md) and the prototype next to it.
+
+**4. An implementer brief** (task 06, shortened):
+
+> Read CLAUDE.md first, then docs/specs/06-reservation-endpoint.md. Implement that spec completely and nothing beyond it. A known trap: Drizzle puts query parameters into its error messages, and the logger logs messages, stacks and causes. Solve this so that no guest detail can reach the log for any failure. If the spec is wrong, stop and report instead of guessing. Write the listed tests first and see them fail for the right reason. Verify every acceptance criterion by actually running it. Report anything that went wrong, stated factually; this feeds the project's AI notes.
+
+**5. A reviewer brief** (task 05, shortened):
+
+> You are the independent reviewer. Judge only the spec and the code. Verify the acceptance criteria yourself by running them. Pay particular attention to whether the tests would fail if the behaviour broke (change the code in your clone to check), behaviour when the database is unreachable or slow, and the pool in a serverless deployment. A finding is blocking when it is a bug, a missed criterion, a broken rule from CLAUDE.md, or an accessibility or performance regression. Taste is not blocking. Do not invent findings to fill the list.
+
+The reviewer briefs never contained the implementer's explanation, only the spec, the rules and the commit range.
 
 ## Where Claude got it wrong
 
@@ -63,3 +110,15 @@ The design agent wrote that a charter takes "all four cabins and all seven place
 ### Fixed for one angle, broken for another (task 07)
 
 The first review found that a vertical swipe over the 3D station on a phone tilted it and stopped its idle drift. The fix ignored vertical movement and counted only sideways travel, and the implementing agent verified it with a straight vertical swipe. The second review tried diagonal thumb scrolls, which is how people actually scroll: at about 27° off vertical, the few pointer events Chrome sends before it scrolls already contained more than the 6 px sideways threshold. The final rule starts a touch drag only when sideways movement dominates. Testing one idealised gesture was not enough.
+
+## What the author did
+
+No code in this repository was typed by hand. The author's work was directing and deciding:
+
+- setting the working agreement above, which became the project's rules
+- choosing the models for each kind of work and the review loop
+- approving the plan and the design direction, and rejecting or changing proposals along the way
+- signing in to Neon and Vercel, so that credentials never passed through the conversation
+- reading the results and the live site, and deciding what to submit
+
+Every decision that changed the approved design is recorded in the specs: the station-row stills (spec 04 and 09), the six-guest charter (direction and spec 09), and the framing radius of the station (spec 07 review).
