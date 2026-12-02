@@ -30,7 +30,7 @@ To set up a local database:
 3. Run `pnpm db:migrate`, then `pnpm db:seed`.
 4. Run `pnpm dev` and open <http://localhost:3000/api/missions>.
 
-The database scripts read `.env.local` when it exists, and variables already set in the environment take precedence. The seed adds missing rows and can run again without resetting availability that has been used. Cabin identifiers and the missions with their initial units are defined in `src/config`. After changing `src/db/schema.ts`, run `pnpm db:generate` and commit the new migration in `drizzle/`.
+The database scripts read `.env.local` when it exists, and variables already set in the environment take precedence. When you override the database from the shell, set both `DATABASE_URL` and `DATABASE_URL_UNPOOLED`, because otherwise a migration can use `DATABASE_URL_UNPOOLED` from `.env.local`. The seed adds missing rows and can run again without resetting availability that has been used. Cabin identifiers and the missions with their initial units are defined in `src/config`. After changing `src/db/schema.ts`, run `pnpm db:generate` and commit the new migration in `drizzle/`.
 
 Tests run against PGlite with the generated migrations, so they need no database server.
 
