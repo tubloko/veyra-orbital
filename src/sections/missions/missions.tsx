@@ -25,17 +25,17 @@ function TierHeading({ tier }: { tier: Tier }) {
         {trailing}
       </span>
       <span className="sr-only">{tier.numeral.spoken}</span>
-      <span className="font-display text-display-3 font-light lg:col-span-4">{tier.name}</span>
-      <span className="text-bone-muted lg:col-span-3">{`${tier.summary} ${tier.price}`}</span>
+      <span className="pr-2xl font-display text-display-3 font-light lg:col-span-4">
+        {tier.name}
+      </span>
+      <span className="pr-2xl text-bone-muted lg:col-span-3">{`${tier.summary} ${tier.price}`}</span>
     </span>
   );
 }
 
 function TierDetail({ tier }: { tier: Tier }) {
   return (
-    <div
-      className={`grid gap-xl lg:pr-[calc(var(--spacing-arrow)+var(--spacing-gutter))] ${tierColumns}`}
-    >
+    <div className={`grid gap-xl lg:pt-xs ${tierColumns}`}>
       <div className="grid content-start gap-lg lg:col-span-5">
         <p className="text-label text-bone-muted uppercase">{tier.tallyCaption}</p>
         <Tally
