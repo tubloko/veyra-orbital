@@ -31,8 +31,18 @@ export const stationLights = {
 } as const;
 
 export const stationMaterials = {
+  // White leaves the colour to a map: the hull's tint, or the glow drawn in a window.
+  untinted: '#ffffff',
   hull: '#cbc4b6',
+  hullPanelLine: '#28221c',
   foil: '#8f6224',
   solarArray: '#0a0d16',
+  solarCellLine: '#96a0be',
   glass: '#0b0d12',
+  darkMetal: '#2a2724',
+  seam: '#8f887c',
+  radiator: '#e9e4da',
+  windowPane: '#0d0a07',
+  windowLightCentre: '#ffe2b0',
+  windowLightEdge: '#3a1c06',
 } as const;
