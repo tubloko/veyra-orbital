@@ -48,7 +48,7 @@ export function StepCabin({
         selectedCabinId={selectedCabinId}
         onChoose={onChoose}
         message={notice ?? missingChoiceMessage}
-        showDescriptions
+        variant="choice"
       />
       <div>
         <Button variant="primary" type="submit">

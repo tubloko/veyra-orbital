@@ -197,7 +197,7 @@ export function StepGuests({
           selectedCabinId={cabinId}
           onChoose={onChooseCabin}
           message={notice}
-          showDescriptions={false}
+          variant="summary"
           isDisabled={isSubmitting}
         />
       </ReservationSummary>

@@ -13,7 +13,7 @@ type CabinChoiceProps = {
   selectedCabinId: CabinId | undefined;
   onChoose: (cabinId: CabinId) => void;
   message?: string;
-  showDescriptions: boolean;
+  variant: 'choice' | 'summary';
   isDisabled?: boolean;
 };
 
@@ -23,7 +23,7 @@ export function CabinChoice({
   selectedCabinId,
   onChoose,
   message,
-  showDescriptions,
+  variant,
   isDisabled = false,
 }: CabinChoiceProps) {
   return (
@@ -47,10 +47,10 @@ export function CabinChoice({
             checked={selectedCabinId === cabin.id}
             onChange={() => onChoose(cabin.id)}
             isUnavailable={units === 0}
-            visual={<CabinWindow />}
+            visual={variant === 'choice' ? <CabinWindow /> : undefined}
             title={cabin.name}
             detail={
-              showDescriptions ? (
+              variant === 'choice' ? (
                 <>
                   <span className="block">{cabin.kind}</span>
                   <span className="block">{cabin.description}</span>
