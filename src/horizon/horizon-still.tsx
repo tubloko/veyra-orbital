@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HorizonFallback } from './horizon-fallback';
 import type { HorizonPresetName } from './horizon-presets';
 import { chooseRenderSizeForDisplay } from './render-resolution';
-import { renderHorizonStill } from './still-renderer';
+import { requestHorizonStill, type StillImage } from './still-renderer';
 
 type HorizonStillProps = {
   preset: HorizonPresetName;
@@ -28,8 +28,33 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
       return;
     }
     let isNearViewport = false;
-    let isCurrent = true;
+    let requestedSizeKey = '';
+    let pendingStill: StillImage | null = null;
+    let shownStill: StillImage | null = null;
     let frameRequest = 0;
+
+    function show(still: StillImage, url: string | null) {
+      if (pendingStill !== still) {
+        return;
+      }
+      pendingStill = null;
+      if (url === null) {
+        still.release();
+        return;
+      }
+      shownStill?.release();
+      shownStill = still;
+      setImageUrl(url);
+    }
+
+    function fail(still: StillImage, error: unknown) {
+      if (pendingStill === still) {
+        pendingStill = null;
+        requestedSizeKey = '';
+      }
+      still.release();
+      reportError(error);
+    }
 
     function requestImage() {
       frameRequest = 0;
@@ -37,13 +62,17 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
         return;
       }
       const size = chooseRenderSizeForDisplay(container.clientWidth, container.clientHeight);
-      renderHorizonStill(preset, size).then(
-        (url) => {
-          if (isCurrent && url !== null) {
-            setImageUrl(url);
-          }
-        },
-        (error: unknown) => reportError(error),
+      const sizeKey = `${size.width}x${size.height}:${size.octaveCount}`;
+      if (sizeKey === requestedSizeKey) {
+        return;
+      }
+      requestedSizeKey = sizeKey;
+      pendingStill?.release();
+      const still = requestHorizonStill(preset, size);
+      pendingStill = still;
+      still.imageUrl.then(
+        (url) => show(still, url),
+        (error: unknown) => fail(still, error),
       );
     }
 
@@ -62,7 +91,10 @@ export function HorizonStill({ preset, alt, className }: HorizonStillProps) {
     resizeObserver.observe(container);
 
     return () => {
-      isCurrent = false;
+      pendingStill?.release();
+      pendingStill = null;
+      shownStill?.release();
+      shownStill = null;
       cancelAnimationFrame(frameRequest);
       intersectionObserver.disconnect();
       resizeObserver.disconnect();

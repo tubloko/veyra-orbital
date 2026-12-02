@@ -1,4 +1,4 @@
-import { createHorizonRenderer } from './horizon-renderer';
+import { createHorizonRenderer, type HorizonRenderer } from './horizon-renderer';
 import { horizonPresets, type HorizonPresetName } from './horizon-presets';
 import type { RenderSize } from './render-resolution';
 
@@ -9,13 +9,25 @@ type StillRequest = {
   reject: (error: unknown) => void;
 };
 
+type StillEntry = {
+  imageUrl: Promise<string | null>;
+  userCount: number;
+};
+
+export type StillImage = {
+  imageUrl: Promise<string | null>;
+  release: () => void;
+};
+
 /*
  * Every still is drawn by one off-screen renderer and kept as an image URL per preset and
- * size. Requests made in the same task are drawn together, and the renderer's WebGL context is
- * released as soon as none is waiting, so stills hold no context while nothing is drawn.
+ * size while a still uses it. Requests made in the same task are drawn together, and the
+ * renderer's WebGL context is released as soon as none is waiting. If the context is lost
+ * mid-way, the waiting stills are drawn when the browser restores it.
  */
-const imageUrls = new Map<string, Promise<string | null>>();
+const stills = new Map<string, StillEntry>();
 const waitingRequests: StillRequest[] = [];
+let renderer: HorizonRenderer | null = null;
 let isDrawScheduled = false;
 let isWebGlUnavailable = false;
 
@@ -29,52 +41,88 @@ function encodeImage(canvas: HTMLCanvasElement, request: StillRequest) {
   });
 }
 
+function releaseRenderer() {
+  renderer?.release();
+  renderer = null;
+}
+
 function drawWaitingStills() {
   isDrawScheduled = false;
-  const requests = waitingRequests.splice(0);
   try {
-    const renderer = isWebGlUnavailable
-      ? null
-      : createHorizonRenderer(document.createElement('canvas'), () => {});
-    isWebGlUnavailable = renderer === null;
-    for (const request of requests) {
+    if (renderer === null && !isWebGlUnavailable) {
+      renderer = createHorizonRenderer(document.createElement('canvas'), drawWaitingStills);
+      isWebGlUnavailable = renderer === null;
+    }
+    for (let request = waitingRequests[0]; request !== undefined; request = waitingRequests[0]) {
+      const { width, height } = request.size;
       if (renderer === null) {
         request.resolve(null);
-        continue;
+      } else if (
+        renderer.render(horizonPresets[request.presetName](width / height), request.size)
+      ) {
+        encodeImage(renderer.canvas, request);
+      } else {
+        return;
       }
-      const { width, height } = request.size;
-      if (!renderer.render(horizonPresets[request.presetName](width / height), request.size)) {
-        request.reject(new Error('The horizon still could not be drawn: WebGL context lost.'));
-        continue;
-      }
-      encodeImage(renderer.canvas, request);
+      waitingRequests.shift();
     }
-    renderer?.release();
+    releaseRenderer();
   } catch (error) {
-    for (const request of requests) {
+    releaseRenderer();
+    for (const request of waitingRequests.splice(0)) {
       request.reject(error);
     }
   }
 }
 
-/* Resolves to null when WebGL is unavailable, so the caller keeps the static fallback. */
-export function renderHorizonStill(
-  presetName: HorizonPresetName,
-  size: RenderSize,
-): Promise<string | null> {
-  const key = `${presetName}:${size.width}x${size.height}:${size.octaveCount}`;
-  const cached = imageUrls.get(key);
-  if (cached !== undefined) {
-    return cached;
-  }
+function queueStill(presetName: HorizonPresetName, size: RenderSize): Promise<string | null> {
   const imageUrl = new Promise<string | null>((resolve, reject) => {
     waitingRequests.push({ presetName, size, resolve, reject });
   });
-  imageUrls.set(key, imageUrl);
-  imageUrl.catch(() => imageUrls.delete(key));
   if (!isDrawScheduled) {
     isDrawScheduled = true;
     setTimeout(drawWaitingStills);
   }
   return imageUrl;
+}
+
+function forgetStill(key: string, entry: StillEntry) {
+  if (stills.get(key) === entry) {
+    stills.delete(key);
+  }
+}
+
+/*
+ * The image URL resolves to null when WebGL is unavailable, so the caller keeps the static
+ * fallback. Release the still once it is no longer shown; the last release frees the image.
+ */
+export function requestHorizonStill(presetName: HorizonPresetName, size: RenderSize): StillImage {
+  const key = `${presetName}:${size.width}x${size.height}:${size.octaveCount}`;
+  let entry = stills.get(key);
+  if (entry === undefined) {
+    const newEntry: StillEntry = { imageUrl: queueStill(presetName, size), userCount: 0 };
+    newEntry.imageUrl.catch(() => forgetStill(key, newEntry));
+    stills.set(key, newEntry);
+    entry = newEntry;
+  }
+  const usedEntry = entry;
+  usedEntry.userCount += 1;
+  let isReleased = false;
+
+  function release() {
+    if (isReleased) {
+      return;
+    }
+    isReleased = true;
+    usedEntry.userCount -= 1;
+    if (usedEntry.userCount === 0) {
+      forgetStill(key, usedEntry);
+      usedEntry.imageUrl.then(
+        (url) => url !== null && URL.revokeObjectURL(url),
+        () => {},
+      );
+    }
+  }
+
+  return { imageUrl: usedEntry.imageUrl, release };
 }
