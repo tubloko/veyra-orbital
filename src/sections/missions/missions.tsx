@@ -27,9 +27,7 @@ function TierHeading({ tier }: { tier: Tier }) {
       </span>
       <span className="sr-only">{tier.numeral.spoken}</span>
       <span className="font-display text-display-3 font-light lg:col-span-4">{tier.name}</span>
-      <span className="text-bone-muted lg:col-span-3">
-        {tier.summary} <span className="whitespace-nowrap">{tier.price}</span>
-      </span>
+      <span className="text-bone-muted lg:col-span-3">{`${tier.summary} ${tier.price}`}</span>
     </span>
   );
 }

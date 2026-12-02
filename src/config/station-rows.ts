@@ -5,7 +5,7 @@ export const stationRows = [
     id: 'cabin',
     name: 'Your cabin',
     description:
-      'Three cabins, each with its own window and its own direction. Wake looks back along the orbit, Nadir looks down at the Earth, Prograde looks forward into the sunrise.',
+      'Four cabins, three directions, one window each. Wake looks back along the orbit, Nadir looks down at the Earth, Prograde looks forward into the sunrise.',
     preset: 'stationRowCabin',
   },
   {
