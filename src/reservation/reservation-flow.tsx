@@ -21,7 +21,7 @@ import { StepConfirmation } from './step-confirmation';
 import { StepDeparture } from './step-departure';
 import { StepGuests } from './step-guests';
 import type { ConfirmedReservation } from './interpret-reservation-response';
-import { useReservationProgress } from './reservation-progress';
+import { updateProgress, useReservationProgress } from './reservation-progress';
 import { useIsClient } from './use-is-client';
 import { useMissions } from './use-missions';
 
@@ -37,7 +37,7 @@ export function ReservationFlow() {
   const router = useRouter();
   const isClient = useIsClient();
   const searchParams = useSearchParams();
-  const { progress: storedProgress, updateProgress } = useReservationProgress();
+  const storedProgress = useReservationProgress();
   const { state: missionsState, reload: reloadMissions } = useMissions();
   const missions = missionsState.status === 'ready' ? missionsState.missions : undefined;
 
@@ -69,7 +69,7 @@ export function ReservationFlow() {
     if (cabinParameter !== null || searchParams.get('step') !== step) {
       router.replace(createStepHref(step));
     }
-  }, [isClient, router, searchParams, step, updateProgress]);
+  }, [isClient, router, searchParams, step]);
 
   useEffect(() => {
     if (!isClient) {

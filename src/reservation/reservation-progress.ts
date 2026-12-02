@@ -34,7 +34,7 @@ export type ReservationProgress = z.output<typeof progressSchema>;
 export type GuestDraft = z.output<typeof guestDraftSchema>;
 export type Confirmation = z.output<typeof confirmationSchema>;
 
-export function parseProgress(serialized: string | null): ReservationProgress {
+function parseProgress(serialized: string | null): ReservationProgress {
   if (serialized === null) {
     return {};
   }
@@ -71,7 +71,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-function updateProgress(update: (progress: ReservationProgress) => ReservationProgress) {
+export function updateProgress(update: (progress: ReservationProgress) => ReservationProgress) {
   currentSerialized = JSON.stringify(update(parseProgress(getSnapshot())));
   try {
     window.sessionStorage.setItem(storageKey, currentSerialized);
@@ -83,8 +83,7 @@ function updateProgress(update: (progress: ReservationProgress) => ReservationPr
   }
 }
 
-export function useReservationProgress() {
+export function useReservationProgress(): ReservationProgress {
   const serialized = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const progress = useMemo(() => parseProgress(serialized), [serialized]);
-  return { progress, updateProgress };
+  return useMemo(() => parseProgress(serialized), [serialized]);
 }

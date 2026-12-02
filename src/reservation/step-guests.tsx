@@ -18,11 +18,7 @@ import {
 } from './guest-form-schema';
 import type { ConfirmedReservation } from './interpret-reservation-response';
 import type { Mission } from './missions-client';
-import {
-  useReservationProgress,
-  type GuestDraft,
-  type ReservationProgress,
-} from './reservation-progress';
+import { updateProgress, type GuestDraft, type ReservationProgress } from './reservation-progress';
 import { ReservationSummary } from './reservation-summary';
 import { submitReservation } from './submit-reservation';
 
@@ -65,7 +61,6 @@ export function StepGuests({
   onConfirmed,
   onCabinUnavailable,
 }: StepGuestsProps) {
-  const { updateProgress } = useReservationProgress();
   const cabin = cabins.find(({ id }) => id === cabinId);
   const maximumOccupancy = cabin?.maximumOccupancy ?? 1;
 
@@ -111,7 +106,7 @@ export function StepGuests({
         updateProgress((current) => ({ ...current, guest: toGuestDraft(values) }));
       },
     });
-  }, [subscribe, updateProgress]);
+  }, [subscribe]);
 
   useEffect(() => {
     const wasSubmitting = previousPhaseReference.current === 'submitting';

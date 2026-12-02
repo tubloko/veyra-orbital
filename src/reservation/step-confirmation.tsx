@@ -6,7 +6,7 @@ import { reservationCopy } from '@/config/reservation';
 import { createCalendarFile } from './calendar-file';
 import { formatLongDate } from './dates';
 import { downloadFile } from './download-file';
-import { useReservationProgress, type Confirmation } from './reservation-progress';
+import { updateProgress, type Confirmation } from './reservation-progress';
 import { SummaryRow } from './reservation-summary';
 
 type StepConfirmationProps = {
@@ -14,13 +14,12 @@ type StepConfirmationProps = {
 };
 
 export function StepConfirmation({ confirmation }: StepConfirmationProps) {
-  const { updateProgress } = useReservationProgress();
   const cabinName = cabins.find(({ id }) => id === confirmation.cabinId)?.name ?? '';
   const missionName = confirmation.missionId.toUpperCase();
 
   useEffect(() => {
     updateProgress(() => ({ confirmation }));
-  }, [confirmation, updateProgress]);
+  }, [confirmation]);
 
   function addToCalendar() {
     downloadFile(
