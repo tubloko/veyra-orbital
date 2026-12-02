@@ -13,9 +13,7 @@ type JourneyHorizonProps = {
 /*
  * Before and after the pin the scene is at the very start or past the end of the climb, which
  * the launch and orbit stills show exactly, so the live canvas is needed only while pinned. The
- * stills also cover the frames before it has drawn. It takes over from a still of the same frame
- * and is scrubbed from then on, so its fade-in is switched off: fading would blend the live frame
- * with a stale one.
+ * stills also cover the frames before it has drawn, and the canvas appears at once over them.
  */
 export function JourneyHorizon({ isLive, isAtOrbit, describeFrame }: JourneyHorizonProps) {
   return (
@@ -33,7 +31,7 @@ export function JourneyHorizon({ isLive, isAtOrbit, describeFrame }: JourneyHori
         <HorizonCanvas
           describeFrame={describeFrame}
           isAnimated={false}
-          className="absolute inset-0 [--duration-slow:initial]"
+          className="absolute inset-0 horizon-appears-at-once"
         />
       ) : null}
       <div className="absolute inset-0 bg-linear-to-b from-night from-2% to-transparent to-46%" />

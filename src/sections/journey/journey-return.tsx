@@ -52,7 +52,7 @@ export function JourneyReturn() {
             <HorizonCanvas
               describeFrame={describeFrame}
               isAnimated={false}
-              className="absolute inset-0"
+              className="absolute inset-0 horizon-appears-at-once"
             />
           )}
           <div className="absolute inset-0 bg-linear-to-b from-night from-2% to-transparent to-46%" />

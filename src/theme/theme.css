@@ -191,6 +191,17 @@
   transition-duration: var(--duration-slow);
 }
 
+/*
+ * For a live horizon canvas that takes over from a still of the same frame and is then scrubbed:
+ * fading it in would blend the live frame with a stale one, so it appears at once. The canvas
+ * sets its fade through a state variant, and the doubled class keeps this rule ahead of it.
+ */
+@utility horizon-appears-at-once {
+  && canvas {
+    transition-duration: 0s;
+  }
+}
+
 /* Tally geometry: pitch, day gap and height change at 768 px, and inside the tiers. */
 :root {
   --tally-pitch: 2px;
