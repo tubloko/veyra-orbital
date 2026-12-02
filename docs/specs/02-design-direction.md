@@ -57,7 +57,7 @@ A distinctive visual direction for VEYRA ORBITAL, shown as a working prototype t
 - [ ] With reduced motion, all content remains visible and nothing moves without user input
 - [ ] Body text meets a 4.5:1 contrast ratio, and large text and controls meet 3:1
 - [ ] Values in the direction match the values in the prototype
-- [ ] The author approves the direction
+- [x] The author approves the direction
 
 ## Verification
 

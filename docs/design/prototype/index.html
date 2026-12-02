@@ -1,0 +1,3738 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VEYRA ORBITAL: design direction prototype</title>
+    <meta
+      name="description"
+      content="Seven nights aboard Veyra Station, 420 kilometres above the Earth. One week, 112 sunrises."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0908'/%3E%3Cpath d='M2 23 Q16 15 30 23' stroke='%23f2a33a' stroke-width='2' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/opsz.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/opsz-italic.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk@5.3.0/index.css"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"
+        }
+      }
+    </script>
+    <script>
+      const motionOverride = new URLSearchParams(window.location.search).get('motion');
+      const visitorPrefersReducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      const motionIsReduced =
+        motionOverride === 'reduced' || (motionOverride !== 'full' && visitorPrefersReducedMotion);
+      document.documentElement.classList.add(motionIsReduced ? 'motion-reduced' : 'motion-full');
+    </script>
+    <style>
+      :root {
+        --color-night: #0b0908;
+        --color-night-raised: #15120f;
+        --color-hairline: #2e2924;
+        --color-bone: #ece5d8;
+        --color-bone-muted: #a89f91;
+        --color-bone-faint: #857c70;
+        --color-amber: #f2a33a;
+        --color-amber-bright: #f7bd6b;
+        --color-ember: #ff8566;
+
+        --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+        --font-text: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+
+        --type-display-1: clamp(3.75rem, 2.112rem + 6.99vw, 10.5rem);
+        --type-display-2: clamp(2.125rem, 1.427rem + 2.977vw, 5rem);
+        --type-display-3: clamp(1.75rem, 1.447rem + 1.294vw, 3rem);
+        --type-numeral: clamp(3.5rem, 2.408rem + 4.66vw, 8rem);
+        --type-lead: clamp(1.125rem, 1.034rem + 0.388vw, 1.5rem);
+        --type-body: clamp(1rem, 0.97rem + 0.129vw, 1.125rem);
+        --type-label: clamp(0.75rem, 0.735rem + 0.065vw, 0.8125rem);
+
+        --space-2xs: 0.25rem;
+        --space-xs: 0.5rem;
+        --space-sm: 0.75rem;
+        --space-md: 1rem;
+        --space-lg: 1.5rem;
+        --space-xl: 2rem;
+        --space-2xl: 3rem;
+        --space-3xl: 4rem;
+        --space-4xl: 6rem;
+        --page-margin: clamp(1.25rem, 0.097rem + 4.919vw, 6rem);
+        --section-gap: clamp(6rem, 4.3rem + 7.249vw, 13rem);
+        --grid-gutter: clamp(1rem, 0.757rem + 1.036vw, 2rem);
+
+        --radius-control: 999px;
+        --radius-surface: 2px;
+        --border-hairline: 1px solid var(--color-hairline);
+
+        --duration-fast: 180ms;
+        --duration-base: 420ms;
+        --duration-slow: 900ms;
+        --duration-sunrise: 3000ms;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+        --tally-tick-pitch: 2px;
+        --tally-day-gap: 10px;
+        --tally-height: 12px;
+      }
+
+      @media (min-width: 768px) {
+        :root {
+          --tally-tick-pitch: 4px;
+          --tally-day-gap: 20px;
+          --tally-height: 14px;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--color-night);
+        color: var(--color-bone);
+        font-family: var(--font-text);
+        font-size: 100%;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+
+      html.motion-full {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-size: var(--type-body);
+        overflow-x: clip;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol,
+      dl,
+      dd,
+      fieldset {
+        margin: 0;
+        padding: 0;
+      }
+
+      ul,
+      ol {
+        list-style: none;
+      }
+
+      fieldset {
+        border: 0;
+        min-width: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--color-amber);
+        outline-offset: 4px;
+      }
+
+      ::selection {
+        background: var(--color-amber);
+        color: var(--color-night);
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .skip-link {
+        position: absolute;
+        top: var(--space-md);
+        left: var(--page-margin);
+        z-index: 10;
+        padding: var(--space-sm) var(--space-md);
+        background: var(--color-bone);
+        color: var(--color-night);
+        border-radius: var(--radius-surface);
+        transform: translateY(-300%);
+      }
+
+      .skip-link:focus-visible {
+        transform: none;
+      }
+
+      .label {
+        font-size: var(--type-label);
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-bone-muted);
+      }
+
+      .display {
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-optical-sizing: auto;
+        letter-spacing: -0.02em;
+        line-height: 1.02;
+      }
+
+      .display em {
+        font-style: italic;
+        font-weight: 300;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-sm);
+        min-height: 3.25rem;
+        padding: 0 1.75rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-control);
+        font-weight: 500;
+        font-size: 1rem;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          background-color var(--duration-fast) ease,
+          color var(--duration-fast) ease,
+          border-color var(--duration-fast) ease;
+      }
+
+      .button--primary {
+        background: var(--color-amber);
+        color: var(--color-night);
+      }
+
+      .button--primary:hover {
+        background: var(--color-amber-bright);
+      }
+
+      .button--quiet {
+        border-color: var(--color-bone-faint);
+        background: transparent;
+        color: var(--color-bone);
+      }
+
+      .button--quiet:hover {
+        border-color: var(--color-bone);
+      }
+
+      .button__arrow {
+        width: 1rem;
+        height: 1rem;
+        transition: transform var(--duration-base) var(--ease-out);
+      }
+
+      .button:hover .button__arrow {
+        transform: translateX(4px);
+      }
+
+      .text-link {
+        color: var(--color-bone);
+        text-decoration: underline;
+        text-decoration-color: var(--color-bone-faint);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.4em;
+        transition: text-decoration-color var(--duration-fast) ease;
+      }
+
+      .text-link:hover {
+        text-decoration-color: var(--color-amber);
+      }
+
+      .tally {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 8px var(--tally-day-gap);
+      }
+
+      .tally__day {
+        position: relative;
+        width: calc(16 * var(--tally-tick-pitch));
+        height: var(--tally-height);
+        background: repeating-linear-gradient(
+          to right,
+          var(--color-bone-faint) 0 1px,
+          transparent 1px var(--tally-tick-pitch)
+        );
+      }
+
+      .tally__day::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--lit-ticks, 0) * var(--tally-tick-pitch));
+        background: repeating-linear-gradient(
+          to right,
+          var(--color-amber) 0 1px,
+          transparent 1px var(--tally-tick-pitch)
+        );
+      }
+
+      .tally__outside-tick {
+        position: absolute;
+        z-index: 1;
+        inset: -70% auto 0 calc(var(--tick-index) * var(--tally-tick-pitch));
+        width: 1px;
+        background: var(--color-bone);
+        box-shadow: 0 0 0 1px var(--color-night);
+      }
+
+      .site-header {
+        position: absolute;
+        inset: 0 0 auto 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-lg);
+        padding: var(--space-lg) var(--page-margin);
+      }
+
+      .wordmark {
+        font-size: var(--type-label);
+        font-weight: 600;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: var(--space-xs) 0;
+      }
+
+      .site-header__links {
+        display: none;
+        gap: var(--space-2xl);
+      }
+
+      .site-header__link {
+        font-size: 0.9375rem;
+        color: var(--color-bone-muted);
+        text-decoration: none;
+        padding: var(--space-xs) 0;
+        transition: color var(--duration-fast) ease;
+      }
+
+      .site-header__link:hover {
+        color: var(--color-bone);
+      }
+
+      .site-header__action {
+        font-size: 0.9375rem;
+        padding: var(--space-xs) 0;
+      }
+
+      @media (min-width: 768px) {
+        .site-header__links {
+          display: flex;
+        }
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: clamp(6rem, 17svh, 13rem) var(--page-margin) var(--space-xl);
+        overflow: clip;
+        isolation: isolate;
+      }
+
+      .horizon-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity var(--duration-slow) ease;
+      }
+
+      .horizon-canvas.is-painted {
+        opacity: 1;
+      }
+
+      .motion-reduced .horizon-canvas {
+        transition: none;
+      }
+
+      .webgl-unavailable .hero {
+        background:
+          radial-gradient(
+            140% 70% at 68% 128%,
+            #050404 0 60.4%,
+            rgba(242, 163, 58, 0.85) 60.7%,
+            rgba(236, 229, 216, 0.5) 61.1%,
+            rgba(70, 110, 210, 0.3) 61.8%,
+            transparent 64%
+          ),
+          var(--color-night);
+      }
+
+      .hero::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 22%;
+        z-index: -1;
+        background: linear-gradient(to top, var(--color-night), transparent);
+      }
+
+      .hero__content {
+        max-width: 60rem;
+      }
+
+      .hero__title {
+        font-size: var(--type-display-1);
+        line-height: 0.95;
+        letter-spacing: -0.035em;
+        margin-top: var(--space-lg);
+      }
+
+      .hero__title-line {
+        display: block;
+        overflow: hidden;
+        padding: 0.06em 0.08em 0.14em 0;
+        margin-bottom: -0.14em;
+      }
+
+      .hero__title-line-text {
+        display: block;
+      }
+
+      .hero__lead {
+        max-width: 31em;
+        margin-top: var(--space-xl);
+        font-size: var(--type-lead);
+        line-height: 1.45;
+        color: var(--color-bone);
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-lg) var(--space-xl);
+        margin-top: var(--space-2xl);
+      }
+
+      .hero__count {
+        display: grid;
+        gap: var(--space-sm);
+        margin-top: var(--space-2xl);
+      }
+
+      .hero__count-label strong {
+        color: var(--color-bone);
+        font-weight: 500;
+      }
+
+      @keyframes line-rise {
+        from {
+          transform: translateY(108%);
+        }
+      }
+
+      @keyframes fade-rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+      }
+
+      .motion-full .hero__title-line-text {
+        animation: line-rise 1100ms var(--ease-out) both;
+      }
+
+      .motion-full .hero__title-line:nth-child(2) .hero__title-line-text {
+        animation-delay: 140ms;
+      }
+
+      .motion-full .hero__eyebrow,
+      .motion-full .hero__lead,
+      .motion-full .hero__actions,
+      .motion-full .hero__count {
+        animation: fade-rise var(--duration-slow) var(--ease-out) both;
+      }
+
+      .motion-full .hero__lead {
+        animation-delay: 520ms;
+      }
+
+      .motion-full .hero__actions {
+        animation-delay: 680ms;
+      }
+
+      .motion-full .hero__count {
+        animation-delay: 1500ms;
+      }
+
+      .motion-full .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+          opacity var(--duration-slow) var(--ease-out),
+          transform var(--duration-slow) var(--ease-out);
+      }
+
+      .motion-full .reveal.is-revealed {
+        opacity: 1;
+        transform: none;
+      }
+
+      .journey {
+        position: relative;
+      }
+
+      .journey__pinned {
+        display: contents;
+      }
+
+      .journey__canvas,
+      .journey__altitude {
+        display: none;
+      }
+
+      .journey__stages {
+        display: grid;
+        gap: var(--space-4xl);
+        padding: var(--section-gap) var(--page-margin) 0;
+      }
+
+      .journey__stage {
+        display: grid;
+        gap: var(--space-lg);
+        max-width: 72rem;
+      }
+
+      .journey__still {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        background: var(--color-night-raised);
+      }
+
+      .journey__stage-altitude {
+        font-size: var(--type-numeral);
+        line-height: 0.9;
+      }
+
+      .journey__stage-title {
+        font-size: var(--type-display-3);
+        line-height: 1.08;
+        margin-top: var(--space-sm);
+      }
+
+      .journey__stage-text {
+        max-width: 30em;
+        margin-top: var(--space-md);
+        color: var(--color-bone-muted);
+        font-size: var(--type-lead);
+        line-height: 1.45;
+      }
+
+      .journey__first-sunrise {
+        display: grid;
+        gap: var(--space-sm);
+        margin-top: var(--space-lg);
+      }
+
+      @media (min-width: 768px) {
+        .journey__still {
+          aspect-ratio: 16 / 9;
+        }
+      }
+
+      .motion-full .journey {
+        height: 380vh;
+      }
+
+      .motion-full .journey__pinned {
+        --journey-copy-top: clamp(6.5rem, 17svh, 11rem);
+        position: sticky;
+        top: 0;
+        display: block;
+        height: 100vh;
+        height: 100svh;
+        overflow: clip;
+        isolation: isolate;
+      }
+
+      .motion-full .journey__canvas {
+        display: block;
+      }
+
+      .motion-full .journey__pinned::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(to bottom, var(--color-night) 2%, rgba(11, 9, 8, 0) 46%),
+          linear-gradient(to top, var(--color-night), rgba(11, 9, 8, 0) 14%);
+      }
+
+      .motion-full .journey__altitude {
+        position: absolute;
+        left: var(--page-margin);
+        top: var(--journey-copy-top);
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-sm);
+        font-size: var(--type-numeral);
+        line-height: 0.9;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+
+      .journey__altitude-unit {
+        font-family: var(--font-text);
+        font-size: var(--type-label);
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-bone-muted);
+      }
+
+      .motion-full .journey__stages {
+        position: absolute;
+        inset: calc(var(--journey-copy-top) + var(--type-numeral) + var(--space-md))
+          var(--page-margin) auto var(--page-margin);
+        display: block;
+        padding: 0;
+      }
+
+      .motion-full .journey__stage {
+        position: absolute;
+        inset: 0 auto auto 0;
+        display: block;
+        max-width: 36rem;
+        opacity: 0;
+        will-change: opacity, transform;
+      }
+
+      .motion-full .journey__still,
+      .motion-full .journey__stage-altitude {
+        display: none;
+      }
+
+      .journey__progress {
+        display: none;
+      }
+
+      .motion-full .journey__progress {
+        position: absolute;
+        right: var(--page-margin);
+        bottom: var(--space-2xl);
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+      }
+
+      .journey__progress-track {
+        position: relative;
+        width: clamp(4rem, 12vw, 12rem);
+        height: 1px;
+        background: var(--color-bone-faint);
+      }
+
+      .journey__progress-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--color-amber);
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+
+      .section {
+        padding: var(--section-gap) var(--page-margin) 0;
+      }
+
+      .section__header {
+        display: grid;
+        gap: var(--space-lg);
+        max-width: 68rem;
+      }
+
+      .section__title {
+        font-size: var(--type-display-2);
+        text-wrap: balance;
+      }
+
+      .station {
+        position: relative;
+        padding-top: var(--section-gap);
+        isolation: isolate;
+      }
+
+      .station__header {
+        position: relative;
+        z-index: 3;
+        padding: 0 var(--page-margin);
+      }
+
+      .station__hint {
+        max-width: 28em;
+        color: var(--color-bone-muted);
+      }
+
+      .station__stage {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: var(--space-xl);
+      }
+
+      .station__viewport {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        max-height: 82svh;
+        width: 100%;
+        touch-action: pan-y;
+        cursor: grab;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      .station__viewport.is-dragging {
+        cursor: grabbing;
+      }
+
+      .station__viewport.is-over-room {
+        cursor: pointer;
+      }
+
+      .station__viewport:focus-visible {
+        outline-offset: -6px;
+      }
+
+      .station__backdrop,
+      .station__model {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .station__backdrop {
+        -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      }
+
+      .station__model {
+        opacity: 0;
+        transition: opacity var(--duration-slow) ease;
+      }
+
+      .station__model.is-painted {
+        opacity: 1;
+      }
+
+      .station__status {
+        position: absolute;
+        inset: auto 0 var(--space-lg) 0;
+        text-align: center;
+        color: var(--color-bone-muted);
+        font-size: 0.9375rem;
+        pointer-events: none;
+      }
+
+      .station__rooms {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 var(--grid-gutter);
+        padding: 0 var(--page-margin);
+        margin-top: var(--space-lg);
+      }
+
+      .room-button {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: baseline;
+        gap: var(--space-sm);
+        width: 100%;
+        min-height: 3.5rem;
+        padding: var(--space-sm) 0;
+        border: 0;
+        border-top: 1px solid var(--color-hairline);
+        background: none;
+        text-align: left;
+        cursor: pointer;
+        color: var(--color-bone-muted);
+        transition: color var(--duration-fast) ease;
+      }
+
+      .room-button:hover {
+        color: var(--color-bone);
+      }
+
+      .room-button__marker {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        border: 1px solid var(--color-bone-faint);
+        transform: translateY(-0.1em);
+        transition:
+          background-color var(--duration-fast) ease,
+          border-color var(--duration-fast) ease;
+      }
+
+      .room-button__name {
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: 1.375rem;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+
+      .room-button__kind {
+        grid-column: 2;
+        font-size: 0.875rem;
+        color: var(--color-bone-muted);
+      }
+
+      .room-button[aria-pressed='true'] {
+        color: var(--color-bone);
+      }
+
+      .room-button[aria-pressed='true'] .room-button__marker {
+        background: var(--color-amber);
+        border-color: var(--color-amber);
+      }
+
+      .room-panel {
+        padding: 0 var(--page-margin);
+        margin-top: var(--space-2xl);
+      }
+
+      .room-panel__content {
+        display: grid;
+        gap: var(--space-lg);
+        max-width: 30rem;
+      }
+
+      .motion-full .room-panel__content {
+        animation: fade-rise var(--duration-base) var(--ease-out) both;
+      }
+
+      .room-panel__window {
+        width: clamp(9rem, 38vw, 12rem);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #050404;
+        box-shadow:
+          0 0 0 1px var(--color-bone-faint),
+          0 0 0 7px var(--color-night),
+          0 0 0 8px var(--color-hairline);
+        margin: 8px;
+      }
+
+      .room-panel__name {
+        font-size: var(--type-display-3);
+        margin-top: var(--space-xs);
+      }
+
+      .room-panel__description {
+        color: var(--color-bone-muted);
+      }
+
+      .fact-list {
+        display: grid;
+      }
+
+      .fact-list__row {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-lg);
+        padding: var(--space-sm) 0;
+        border-top: var(--border-hairline);
+      }
+
+      .fact-list__row:last-child {
+        border-bottom: var(--border-hairline);
+      }
+
+      .fact-list__term {
+        color: var(--color-bone-muted);
+      }
+
+      .fact-list__value {
+        text-align: right;
+      }
+
+      @media (min-width: 1024px) {
+        .station__stage {
+          margin-top: calc(-1 * var(--space-4xl));
+          min-height: min(96svh, 62rem);
+        }
+
+        .station__viewport {
+          position: absolute;
+          inset: 0;
+          aspect-ratio: auto;
+          max-height: none;
+          height: 100%;
+        }
+
+        .station__stage::before,
+        .station__stage::after {
+          content: '';
+          position: absolute;
+          inset: 0 auto 0 0;
+          z-index: 1;
+          width: 34rem;
+          pointer-events: none;
+          background: linear-gradient(
+            to right,
+            var(--color-night) 0%,
+            rgba(11, 9, 8, 0.86) 59%,
+            rgba(11, 9, 8, 0) 100%
+          );
+        }
+
+        .station__stage::after {
+          inset: 0 0 0 auto;
+          width: 52vw;
+          opacity: 0;
+          transform: scaleX(-1);
+          transition: opacity var(--duration-base) ease;
+        }
+
+        .station__stage.has-selection::after {
+          opacity: 1;
+        }
+
+        .station__rooms,
+        .room-panel {
+          z-index: 2;
+        }
+
+        .station__rooms {
+          position: relative;
+          align-self: end;
+          justify-self: start;
+          grid-template-columns: minmax(0, 1fr);
+          width: 15rem;
+          padding: 0;
+          margin: 0 0 var(--space-3xl) var(--page-margin);
+          pointer-events: none;
+        }
+
+        .room-button {
+          pointer-events: auto;
+        }
+
+        .room-panel {
+          position: absolute;
+          top: 50%;
+          right: var(--page-margin);
+          width: min(26rem, 30vw);
+          padding: 0;
+          margin: 0;
+          transform: translateY(-50%);
+        }
+      }
+
+      .tier-list {
+        margin-top: var(--space-3xl);
+        border-bottom: var(--border-hairline);
+      }
+
+      .tier {
+        border-top: var(--border-hairline);
+      }
+
+      .tier__toggle {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: var(--space-xs) var(--grid-gutter);
+        width: 100%;
+        padding: var(--space-lg) 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .tier__count {
+        grid-column: 1 / -1;
+        font-size: var(--type-numeral);
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+        color: var(--color-bone-muted);
+        transition: color var(--duration-base) ease;
+      }
+
+      .tier__count-operator {
+        font-style: italic;
+        color: var(--color-bone-faint);
+        padding: 0 0.08em;
+      }
+
+      .tier__toggle:hover .tier__count,
+      .tier__toggle[aria-expanded='true'] .tier__count {
+        color: var(--color-bone);
+      }
+
+      .tier__name {
+        font-size: var(--type-display-3);
+      }
+
+      .tier__summary {
+        grid-column: 1;
+        font-weight: 400;
+        color: var(--color-bone-muted);
+      }
+
+      .tier__indicator {
+        grid-row: 2;
+        grid-column: 2;
+        position: relative;
+        width: 1rem;
+        height: 1rem;
+        align-self: center;
+      }
+
+      .tier__indicator::before,
+      .tier__indicator::after {
+        content: '';
+        position: absolute;
+        inset: 50% 0 auto 0;
+        height: 1px;
+        background: var(--color-bone);
+        transition: transform var(--duration-base) var(--ease-out);
+      }
+
+      .tier__indicator::after {
+        transform: rotate(90deg);
+      }
+
+      .tier__toggle[aria-expanded='true'] .tier__indicator::after {
+        transform: rotate(0deg);
+      }
+
+      .tier__detail {
+        display: grid;
+        gap: var(--space-xl);
+        padding: var(--space-md) 0 var(--space-3xl);
+      }
+
+      .tier__detail[hidden] {
+        display: none;
+      }
+
+      .motion-full .tier__detail {
+        animation: fade-rise var(--duration-base) var(--ease-out) both;
+      }
+
+      .tier__description {
+        font-size: var(--type-lead);
+        line-height: 1.45;
+        max-width: 28em;
+      }
+
+      .tier__tally {
+        display: grid;
+        align-content: start;
+        gap: var(--space-lg);
+      }
+
+      @media (min-width: 768px) {
+        .tier__tally {
+          --tally-tick-pitch: 3px;
+          --tally-day-gap: 14px;
+        }
+      }
+
+      .tier__price {
+        font-size: var(--type-display-3);
+      }
+
+      .tier__price-note {
+        color: var(--color-bone-muted);
+        margin-top: var(--space-xs);
+      }
+
+      .tier__purchase {
+        display: grid;
+        gap: var(--space-lg);
+        justify-items: start;
+      }
+
+      @media (min-width: 1024px) {
+        .tier__toggle {
+          grid-template-columns: 5fr 4fr 3fr;
+          padding: var(--space-xl) 0;
+        }
+
+        .tier__count {
+          grid-column: 1;
+        }
+
+        .tier__summary {
+          grid-row: 1;
+          grid-column: 3;
+        }
+
+        .tier__summary {
+          padding-right: var(--space-2xl);
+        }
+
+        .tier__indicator {
+          grid-row: 1;
+          grid-column: 3;
+          justify-self: end;
+          align-self: center;
+        }
+
+        .tier__detail {
+          grid-template-columns: 5fr 4fr 3fr;
+          gap: var(--grid-gutter);
+          padding-top: var(--space-lg);
+        }
+
+        .tier__purchase {
+          align-content: start;
+        }
+      }
+
+      .reservation {
+        display: grid;
+        gap: var(--space-3xl) var(--grid-gutter);
+        margin-top: var(--space-3xl);
+      }
+
+      .reservation__steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xs) var(--space-lg);
+        counter-reset: reservation-step;
+      }
+
+      .reservation__step {
+        counter-increment: reservation-step;
+        color: var(--color-bone-muted);
+        font-size: 0.9375rem;
+      }
+
+      .reservation__step::before {
+        content: counter(reservation-step) '\2002';
+        color: var(--color-bone-faint);
+      }
+
+      .reservation__step[aria-current='step'] {
+        color: var(--color-bone);
+      }
+
+      .reservation__step[aria-current='step']::before {
+        color: var(--color-amber);
+      }
+
+      .reservation__summary {
+        display: grid;
+        gap: var(--space-xl);
+        align-content: start;
+      }
+
+      .cabin-choice {
+        display: grid;
+      }
+
+      .cabin-choice__legend {
+        padding: 0 0 var(--space-sm);
+      }
+
+      .cabin-option {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: var(--space-md);
+        min-height: 3.75rem;
+        padding: var(--space-sm) 0;
+        border-top: var(--border-hairline);
+        cursor: pointer;
+      }
+
+      .cabin-option:last-of-type {
+        border-bottom: var(--border-hairline);
+      }
+
+      .cabin-option__input {
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0;
+        border: 1px solid var(--color-bone-faint);
+        border-radius: 50%;
+        background: transparent;
+        cursor: inherit;
+        transition:
+          border-color var(--duration-fast) ease,
+          box-shadow var(--duration-fast) ease;
+      }
+
+      .cabin-option__input:checked {
+        border-color: var(--color-amber);
+        box-shadow: inset 0 0 0 4px var(--color-night);
+        background: var(--color-amber);
+      }
+
+      .cabin-option__name {
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: 1.375rem;
+        line-height: 1.1;
+      }
+
+      .cabin-option__detail {
+        display: block;
+        font-family: var(--font-text);
+        font-size: 0.875rem;
+        color: var(--color-bone-muted);
+        margin-top: var(--space-2xs);
+      }
+
+      .cabin-option__availability {
+        font-size: 0.875rem;
+        color: var(--color-bone-muted);
+        text-align: right;
+      }
+
+      .cabin-option--sold-out {
+        cursor: not-allowed;
+      }
+
+      .cabin-option--sold-out .cabin-option__name {
+        color: var(--color-bone-faint);
+        text-decoration: line-through;
+        text-decoration-thickness: 1px;
+      }
+
+      .cabin-option--sold-out .cabin-option__input {
+        border-style: dashed;
+      }
+
+      .cabin-choice__notice {
+        margin-top: var(--space-md);
+        color: var(--color-ember);
+        font-size: 0.9375rem;
+      }
+
+      .reservation__form {
+        display: grid;
+        gap: var(--space-xl);
+        align-content: start;
+        max-width: 38rem;
+      }
+
+      .reservation__fields {
+        display: grid;
+        gap: var(--space-xl);
+      }
+
+      .field {
+        display: grid;
+        gap: var(--space-2xs);
+      }
+
+      .field__label {
+        font-size: 0.9375rem;
+        color: var(--color-bone-muted);
+        transition: color var(--duration-fast) ease;
+      }
+
+      .field__optional {
+        color: var(--color-bone-faint);
+      }
+
+      .field__control {
+        position: relative;
+      }
+
+      .field__input {
+        width: 100%;
+        padding: var(--space-sm) 0;
+        border: 0;
+        border-bottom: 1px solid var(--color-bone-faint);
+        border-radius: 0;
+        background: transparent;
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: var(--type-display-3);
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        caret-color: var(--color-amber);
+        transition: border-color var(--duration-fast) ease;
+      }
+
+      .field__input::placeholder {
+        color: var(--color-bone-faint);
+        opacity: 1;
+      }
+
+      .field__input:hover {
+        border-bottom-color: var(--color-bone-muted);
+      }
+
+      .field__control::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 2px;
+        background: var(--color-amber);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--duration-base) var(--ease-out);
+      }
+
+      .motion-reduced .field__control::after {
+        transition: none;
+      }
+
+      .field__input:focus-visible {
+        outline: none;
+      }
+
+      .field__control:focus-within::after {
+        transform: scaleX(1);
+      }
+
+      .field:focus-within .field__label {
+        color: var(--color-amber);
+      }
+
+      .field__hint {
+        font-size: 0.875rem;
+        color: var(--color-bone-muted);
+        margin-top: var(--space-xs);
+      }
+
+      .field__error {
+        display: none;
+        font-size: 0.9375rem;
+        color: var(--color-ember);
+        margin-top: var(--space-xs);
+      }
+
+      .field--invalid .field__error {
+        display: block;
+      }
+
+      .field--invalid .field__label {
+        color: var(--color-ember);
+      }
+
+      .field--invalid .field__input {
+        border-bottom-color: var(--color-ember);
+      }
+
+      .field--invalid .field__control::after {
+        background: var(--color-ember);
+        transform: scaleX(1);
+      }
+
+      .field--invalid .field__hint {
+        display: none;
+      }
+
+      .consent {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--space-xs) var(--space-md);
+        align-items: start;
+      }
+
+      .consent__input {
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0.2em 0 0;
+        border: 1px solid var(--color-bone-faint);
+        border-radius: var(--radius-surface);
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .consent__input:checked {
+        border-color: var(--color-amber);
+        background: var(--color-amber)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' stroke='%230b0908' stroke-width='1.8' fill='none'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+
+      .consent__label {
+        cursor: pointer;
+      }
+
+      .consent .field__error {
+        grid-column: 2;
+        margin-top: 0;
+      }
+
+      .consent.field--invalid .consent__input {
+        border-color: var(--color-ember);
+      }
+
+      .reservation__submit-row {
+        display: grid;
+        gap: var(--space-lg);
+        justify-items: start;
+      }
+
+      .reservation__assurance {
+        color: var(--color-bone-muted);
+        font-size: 0.9375rem;
+        max-width: 32em;
+      }
+
+      .button--loading {
+        position: relative;
+        background: transparent;
+        border-color: var(--color-amber);
+        color: var(--color-amber);
+        cursor: progress;
+        overflow: hidden;
+      }
+
+      .button--loading:hover {
+        background: transparent;
+      }
+
+      .button__progress {
+        display: none;
+      }
+
+      .button--loading .button__progress {
+        display: block;
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 2px;
+        background: var(--color-amber);
+        transform-origin: left;
+      }
+
+      .button--loading .button__arrow {
+        display: none;
+      }
+
+      @keyframes hold-progress {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      .motion-full .button--loading .button__progress {
+        animation: hold-progress 1800ms var(--ease-in-out) both;
+      }
+
+      .reservation__fields:disabled .field__input,
+      .reservation__fields:disabled .field__label,
+      .reservation__fields:disabled .consent__label {
+        color: var(--color-bone-faint);
+      }
+
+      .reservation__held {
+        display: grid;
+        gap: var(--space-lg);
+        justify-items: start;
+        max-width: 34rem;
+      }
+
+      .reservation__held[hidden],
+      .reservation__form[hidden] {
+        display: none;
+      }
+
+      .reservation__held-title {
+        font-size: var(--type-display-2);
+      }
+
+      .reservation__held-title:focus-visible {
+        outline-offset: 8px;
+      }
+
+      .reservation__held-text {
+        font-size: var(--type-lead);
+        line-height: 1.45;
+        color: var(--color-bone-muted);
+      }
+
+      @media (min-width: 1024px) {
+        .reservation {
+          grid-template-columns: 5fr 7fr;
+        }
+
+        .reservation__steps {
+          grid-column: 1 / -1;
+        }
+
+        .reservation__summary {
+          max-width: 26rem;
+        }
+      }
+
+      .site-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-md) var(--space-xl);
+        margin-top: var(--section-gap);
+        padding: var(--space-xl) var(--page-margin) var(--space-2xl);
+        border-top: var(--border-hairline);
+        color: var(--color-bone-muted);
+        font-size: 0.9375rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="Veyra Orbital, back to top">Veyra Orbital</a>
+      <nav class="site-header__links" aria-label="Primary">
+        <a class="site-header__link" href="#journey">Journey</a>
+        <a class="site-header__link" href="#station">Station</a>
+        <a class="site-header__link" href="#missions">Missions</a>
+      </nav>
+      <a class="site-header__action text-link" href="#reservation">Reserve</a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <canvas class="horizon-canvas" data-hero-canvas aria-hidden="true"></canvas>
+        <div class="hero__content">
+          <p class="label hero__eyebrow">First guests · 21 March 2031</p>
+          <h1 class="display hero__title" id="hero-title">
+            <span class="hero__title-line">
+              <span class="hero__title-line-text">One week.</span>
+            </span>
+            <span class="hero__title-line">
+              <span class="hero__title-line-text">112 <em>sunrises.</em></span>
+            </span>
+          </h1>
+          <p class="hero__lead">
+            Seven nights aboard Veyra Station, 420 kilometres up. The sun rises every ninety
+            minutes. Nobody gets used to it.
+          </p>
+          <div class="hero__actions">
+            <a class="button button--primary" href="#reservation">
+              Reserve a week
+              <svg class="button__arrow" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M2 8h11M9 4l4 4-4 4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  fill="none"
+                />
+              </svg>
+            </a>
+            <a class="text-link" href="#station">See the station</a>
+          </div>
+        </div>
+        <div class="hero__count">
+          <p class="label hero__count-label"><strong>Sunrise 001</strong> of 112</p>
+          <div class="tally" data-tally-days="7" data-hero-tally aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="journey" id="journey" aria-labelledby="journey-title">
+        <h2 class="visually-hidden" id="journey-title">The journey, from launch to orbit</h2>
+        <div class="journey__pinned">
+          <canvas class="horizon-canvas journey__canvas" data-journey-canvas aria-hidden="true">
+          </canvas>
+          <p class="display journey__altitude" aria-hidden="true">
+            <span data-journey-altitude>0</span>
+            <span class="journey__altitude-unit">kilometres</span>
+          </p>
+          <ol class="journey__stages">
+            <li class="journey__stage" data-journey-stage data-still-progress="0">
+              <canvas class="journey__still" data-journey-still aria-hidden="true"></canvas>
+              <div>
+                <p class="display journey__stage-altitude">0 km</p>
+                <p class="label">Launch · 05:40</p>
+                <h3 class="display journey__stage-title">You leave before dawn.</h3>
+                <p class="journey__stage-text">
+                  The pad is dark and the horizon is a straight line. It is the last time this week
+                  you will see it that way.
+                </p>
+              </div>
+            </li>
+            <li class="journey__stage" data-journey-stage data-still-progress="0.5">
+              <canvas class="journey__still" data-journey-still aria-hidden="true"></canvas>
+              <div>
+                <p class="display journey__stage-altitude">100 km</p>
+                <p class="label">Minute three</p>
+                <h3 class="display journey__stage-title">The sky runs out.</h3>
+                <p class="journey__stage-text">
+                  Blue thins to a film and stays behind. Above it there is no colour at all. Your
+                  hands float up from the armrests.
+                </p>
+              </div>
+            </li>
+            <li class="journey__stage" data-journey-stage data-still-progress="1">
+              <canvas class="journey__still" data-journey-still aria-hidden="true"></canvas>
+              <div>
+                <p class="display journey__stage-altitude">420 km</p>
+                <p class="label">Minute nine · Orbit</p>
+                <h3 class="display journey__stage-title">The horizon bends.</h3>
+                <p class="journey__stage-text">
+                  The engines stop. The whole sky you grew up under is now one thin line, and the
+                  sun is about to come over it.
+                </p>
+                <div class="journey__first-sunrise">
+                  <p class="label">Sunrise 001 of 112</p>
+                  <div
+                    class="tally"
+                    data-tally-days="7"
+                    data-journey-tally
+                    aria-hidden="true"
+                  ></div>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <div class="journey__progress" aria-hidden="true">
+            <span class="label">Launch</span>
+            <span class="journey__progress-track">
+              <span class="journey__progress-fill" data-journey-progress></span>
+            </span>
+            <span class="label">Orbit</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="station" id="station" aria-labelledby="station-title">
+        <header class="section__header station__header reveal">
+          <p class="label">The station</p>
+          <h2 class="display section__title" id="station-title">
+            Four cabins, one table, one very large window.
+          </h2>
+          <p class="station__hint">
+            Drag to turn the station. Choose a room to look out of its window.
+          </p>
+        </header>
+        <div class="station__stage">
+          <div
+            class="station__viewport"
+            data-station-viewport
+            tabindex="0"
+            role="group"
+            aria-label="Model of Veyra Station. Arrow keys turn it. The rooms are listed after the model."
+          >
+            <canvas class="station__backdrop" data-station-backdrop aria-hidden="true"></canvas>
+            <canvas class="station__model" data-station-model aria-hidden="true"></canvas>
+            <p class="station__status" data-station-status role="status"></p>
+          </div>
+          <ul class="station__rooms" data-station-rooms aria-label="Rooms on the station"></ul>
+          <div class="room-panel" data-room-panel aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section" id="missions" aria-labelledby="missions-title">
+        <header class="section__header reveal">
+          <p class="label">Missions</p>
+          <h2 class="display section__title" id="missions-title">
+            Every guest gets 112. Choose how you see them.
+          </h2>
+        </header>
+        <ul class="tier-list">
+          <li class="tier">
+            <h3>
+              <button
+                class="tier__toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="tier-resident"
+              >
+                <span class="display tier__count">112</span>
+                <span class="display tier__name">Resident</span>
+                <span class="tier__summary">Every sunrise through glass. From $2.8 million</span>
+                <span class="tier__indicator" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="tier__detail" id="tier-resident" hidden>
+              <div class="tier__tally">
+                <p class="label">Seven nights · 112 sunrises</p>
+                <div
+                  class="tally"
+                  data-tally-days="7"
+                  data-tally-lit="112"
+                  aria-hidden="true"
+                ></div>
+              </div>
+              <div>
+                <p class="tier__description">
+                  The week as the station was designed for it. Your own cabin, a seat at the table,
+                  and the cupola open at any hour.
+                </p>
+              </div>
+              <div class="tier__purchase">
+                <div>
+                  <p class="display tier__price">From $2.8 million</p>
+                  <p class="tier__price-note">Per guest, training and flights included</p>
+                </div>
+                <a class="button button--quiet" href="#reservation">Reserve as a Resident</a>
+              </div>
+            </div>
+          </li>
+          <li class="tier">
+            <h3>
+              <button
+                class="tier__toggle"
+                type="button"
+                aria-expanded="true"
+                aria-controls="tier-walker"
+              >
+                <span class="display tier__count">
+                  111<span class="tier__count-operator">+</span>1
+                </span>
+                <span class="display tier__name">Walker</span>
+                <span class="tier__summary">One sunrise from outside. From $4.1 million</span>
+                <span class="tier__indicator" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="tier__detail" id="tier-walker">
+              <div class="tier__tally">
+                <p class="label">Seven nights · 111 inside, one outside</p>
+                <div
+                  class="tally"
+                  data-tally-days="7"
+                  data-tally-lit="112"
+                  data-tally-outside="56"
+                  aria-hidden="true"
+                ></div>
+              </div>
+              <div>
+                <p class="tier__description">
+                  On the fourth day you put on a suit and go out through the airlock, tethered
+                  beside a crew member. You are outside for forty minutes. The walk is timed so the
+                  sun comes up while you are there.
+                </p>
+                <dl class="fact-list" style="margin-top: var(--space-xl)">
+                  <div class="fact-list__row">
+                    <dt class="fact-list__term">Training before launch</dt>
+                    <dd class="fact-list__value">Nine days, four in the pool</dd>
+                  </div>
+                  <div class="fact-list__row">
+                    <dt class="fact-list__term">Time outside</dt>
+                    <dd class="fact-list__value">40 minutes, one sunrise</dd>
+                  </div>
+                  <div class="fact-list__row">
+                    <dt class="fact-list__term">Places per mission</dt>
+                    <dd class="fact-list__value">Two</dd>
+                  </div>
+                  <div class="fact-list__row">
+                    <dt class="fact-list__term">Everything in Resident</dt>
+                    <dd class="fact-list__value">Included</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="tier__purchase">
+                <div>
+                  <p class="display tier__price">From $4.1 million</p>
+                  <p class="tier__price-note">Per guest, training and flights included</p>
+                </div>
+                <a class="button button--primary" href="#reservation">
+                  Reserve as a Walker
+                  <svg class="button__arrow" viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M2 8h11M9 4l4 4-4 4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      fill="none"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </li>
+          <li class="tier">
+            <h3>
+              <button
+                class="tier__toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="tier-charter"
+              >
+                <span class="display tier__count">
+                  112<span class="tier__count-operator">×</span>7
+                </span>
+                <span class="display tier__name">Charter</span>
+                <span class="tier__summary">The whole station is yours. From $21 million</span>
+                <span class="tier__indicator" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="tier__detail" id="tier-charter" hidden>
+              <div class="tier__tally">
+                <p class="label">Seven nights · all four cabins</p>
+                <div
+                  class="tally"
+                  data-tally-days="7"
+                  data-tally-lit="112"
+                  aria-hidden="true"
+                ></div>
+              </div>
+              <div>
+                <p class="tier__description">
+                  All four cabins and all seven places on one mission. You choose who is at the
+                  table. The crew of two stays; nobody else does.
+                </p>
+              </div>
+              <div class="tier__purchase">
+                <div>
+                  <p class="display tier__price">From $21 million</p>
+                  <p class="tier__price-note">Per mission, up to seven guests</p>
+                </div>
+                <a class="button button--quiet" href="#reservation">Ask about a charter</a>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section" id="reservation" aria-labelledby="reservation-title">
+        <header class="section__header reveal">
+          <p class="label">Reservation · Step 3 of 4</p>
+          <h2 class="display section__title" id="reservation-title">Who is flying?</h2>
+        </header>
+        <div class="reservation">
+          <ol class="reservation__steps" aria-label="Reservation steps">
+            <li class="reservation__step">Mission date</li>
+            <li class="reservation__step">Cabin</li>
+            <li class="reservation__step" aria-current="step">Guest details</li>
+            <li class="reservation__step">Confirmation</li>
+          </ol>
+
+          <aside class="reservation__summary" aria-label="Your reservation so far">
+            <dl class="fact-list">
+              <div class="fact-list__row">
+                <dt class="fact-list__term">Mission</dt>
+                <dd class="fact-list__value">VO-03</dd>
+              </div>
+              <div class="fact-list__row">
+                <dt class="fact-list__term">Departs</dt>
+                <dd class="fact-list__value">Friday 20 June 2031</dd>
+              </div>
+              <div class="fact-list__row">
+                <dt class="fact-list__term">Returns</dt>
+                <dd class="fact-list__value">Friday 27 June 2031</dd>
+              </div>
+            </dl>
+            <fieldset class="cabin-choice" data-cabin-choice>
+              <legend class="label cabin-choice__legend">Cabin on VO-03</legend>
+              <p class="cabin-choice__notice" data-cabin-notice role="status" hidden></p>
+            </fieldset>
+          </aside>
+
+          <form class="reservation__form" data-reservation-form novalidate>
+            <fieldset class="reservation__fields" data-reservation-fields>
+              <legend class="visually-hidden">Lead guest</legend>
+              <div class="field" data-field="fullName">
+                <label class="field__label" for="guest-full-name">Full name</label>
+                <div class="field__control">
+                  <input
+                    class="field__input"
+                    id="guest-full-name"
+                    name="fullName"
+                    type="text"
+                    autocomplete="name"
+                    aria-describedby="guest-full-name-hint guest-full-name-error"
+                    required
+                  />
+                </div>
+                <p class="field__hint" id="guest-full-name-hint">As it appears on your passport.</p>
+                <p class="field__error" id="guest-full-name-error">
+                  Enter your full name as it appears on your passport.
+                </p>
+              </div>
+              <div class="field" data-field="email">
+                <label class="field__label" for="guest-email">Email</label>
+                <div class="field__control">
+                  <input
+                    class="field__input"
+                    id="guest-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    aria-describedby="guest-email-error"
+                    required
+                  />
+                </div>
+                <p class="field__error" id="guest-email-error">
+                  Enter an email address we can reach you on, such as name@example.com.
+                </p>
+              </div>
+              <div class="field" data-field="phone">
+                <label class="field__label" for="guest-phone">
+                  Phone <span class="field__optional">(optional)</span>
+                </label>
+                <div class="field__control">
+                  <input
+                    class="field__input"
+                    id="guest-phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    aria-describedby="guest-phone-hint guest-phone-error"
+                  />
+                </div>
+                <p class="field__hint" id="guest-phone-hint">
+                  With the country code. Our flight surgeon calls every guest once.
+                </p>
+                <p class="field__error" id="guest-phone-error">
+                  Enter the number with its country code, such as +44 20 7946 0958, or leave it
+                  empty.
+                </p>
+              </div>
+              <div class="field consent" data-field="training">
+                <input
+                  class="consent__input"
+                  id="guest-training"
+                  name="training"
+                  type="checkbox"
+                  aria-describedby="guest-training-error"
+                  required
+                />
+                <label class="consent__label" for="guest-training">
+                  I can give five days to training in the two weeks before launch.
+                </label>
+                <p class="field__error" id="guest-training-error">
+                  Confirm that you can attend training. Nobody flies without it.
+                </p>
+              </div>
+            </fieldset>
+            <div class="reservation__submit-row">
+              <button class="button button--primary" type="submit" data-reservation-submit>
+                <span data-reservation-submit-label>Hold my cabin</span>
+                <svg class="button__arrow" viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M2 8h11M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                </svg>
+                <span class="button__progress" aria-hidden="true"></span>
+              </button>
+              <p class="reservation__assurance">
+                Nothing is charged today. We hold the cabin for fourteen days while our flight
+                surgeon reviews your application.
+              </p>
+              <p class="visually-hidden" role="status" data-reservation-status></p>
+            </div>
+          </form>
+
+          <div class="reservation__held" data-reservation-held hidden>
+            <p class="label">Step 3 of 4 · Done</p>
+            <h3
+              class="display reservation__held-title"
+              tabindex="-1"
+              data-reservation-held-title
+            ></h3>
+            <p class="reservation__held-text" data-reservation-held-text></p>
+            <button class="button button--quiet" type="button" data-reservation-edit>
+              Change these details
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Veyra Orbital. Sunrise 112, then home.</p>
+      <p>Design direction prototype, December 2026</p>
+    </footer>
+
+    <script type="module">
+      const motionIsFull = document.documentElement.classList.contains('motion-full');
+      const SUNRISES_PER_DAY = 16;
+      const ORBIT_ALTITUDE_KILOMETRES = 420;
+      const HERO_SUNRISE_DURATION_MILLISECONDS = 3000;
+      const HERO_SUN_CRESTS_AT = 0.72;
+      const SPACE_COLOR = [11 / 255, 9 / 255, 8 / 255];
+
+      const stationRooms = [
+        {
+          id: 'prograde',
+          cabinId: 'suite',
+          name: 'Prograde',
+          kind: 'Suite for two',
+          facing: 'Faces forward',
+          description:
+            'The largest cabin, at the front of the station. Every sunrise comes straight at you through a window as wide as the bed.',
+          facts: [
+            ['Sleeps', 'Two, in a separate berth'],
+            ['Volume', '31 cubic metres'],
+            ['Window', '1.6 metres, facing the direction of travel'],
+          ],
+          windowScene: 'sunrise',
+        },
+        {
+          id: 'nadir',
+          cabinId: 'pair',
+          name: 'Nadir',
+          kind: 'Cabin for two',
+          facing: 'Faces down',
+          description:
+            'The window is in the floor. Coastlines, storms and cities at night pass under your feet at 7.7 kilometres a second.',
+          facts: [
+            ['Sleeps', 'Two'],
+            ['Volume', '19 cubic metres'],
+            ['Window', '1.2 metres, facing the Earth'],
+          ],
+          windowScene: 'surface',
+        },
+        {
+          id: 'wake',
+          cabinId: 'solo',
+          name: 'Wake',
+          kind: 'Cabin for one, two aboard',
+          facing: 'Faces back',
+          description:
+            'A single berth at the rear, looking at everything you have just flown over. You get every sunset, from the first red to the last.',
+          facts: [
+            ['Sleeps', 'One'],
+            ['Volume', '11 cubic metres'],
+            ['Window', '0.9 metres, facing back along the orbit'],
+          ],
+          windowScene: 'sunset',
+        },
+        {
+          id: 'table',
+          cabinId: null,
+          name: 'The Table',
+          kind: 'Shared by everyone',
+          facing: 'The middle of the station',
+          description:
+            'One table, nine seats, three meals a day cooked on board. Guests and crew eat together. Dinner is timed to end at a sunset.',
+          facts: [
+            ['Seats', 'Seven guests, two crew'],
+            ['Open', 'All hours'],
+          ],
+          windowScene: null,
+        },
+        {
+          id: 'cupola',
+          cabinId: null,
+          name: 'The Cupola',
+          kind: 'Shared by everyone',
+          facing: 'Faces the Earth',
+          description:
+            'A dome of seven panes, 2.9 metres across. There is room for four people to float in it. Most guests spend their first night here.',
+          facts: [
+            ['Glass', 'Seven panes, 2.9 metres across'],
+            ['Open', 'All hours'],
+          ],
+          windowScene: 'earth',
+        },
+      ];
+
+      const missionCabins = [
+        { cabinId: 'solo', availableUnits: 2 },
+        { cabinId: 'pair', availableUnits: 0, nextAvailableDeparture: '15 August' },
+        { cabinId: 'suite', availableUnits: 1 },
+      ];
+
+      const reservationState = { cabinId: 'solo' };
+
+      function clamp(value, minimum, maximum) {
+        return Math.min(maximum, Math.max(minimum, value));
+      }
+
+      function mix(start, end, amount) {
+        return start + (end - start) * amount;
+      }
+
+      function mixLogarithmic(start, end, amount) {
+        return Math.exp(mix(Math.log(start), Math.log(end), amount));
+      }
+
+      function smoothstep(edgeStart, edgeEnd, value) {
+        const amount = clamp((value - edgeStart) / (edgeEnd - edgeStart), 0, 1);
+        return amount * amount * (3 - 2 * amount);
+      }
+
+      function easeOutCubic(amount) {
+        return 1 - Math.pow(1 - amount, 3);
+      }
+
+      function normalize(vector) {
+        const length = Math.hypot(...vector);
+        return vector.map((component) => component / length);
+      }
+
+      function findRoom(roomId) {
+        return stationRooms.find((room) => room.id === roomId);
+      }
+
+      function findRoomByCabin(cabinId) {
+        return stationRooms.find((room) => room.cabinId === cabinId);
+      }
+
+      const horizonVertexShader = `
+        attribute vec2 position;
+        void main() {
+          gl_Position = vec4(position, 0.0, 1.0);
+        }
+      `;
+
+      const horizonFragmentShader = `
+        precision highp float;
+
+        uniform vec2 viewportSize;
+        uniform vec2 limbCenter;
+        uniform float limbRadius;
+        uniform float atmosphereHeight;
+        uniform float glowSpread;
+        uniform float glowIntensity;
+        uniform float sunAzimuth;
+        uniform float sunElevation;
+        uniform vec3 lightDirection;
+        uniform float surfaceTime;
+        uniform vec3 spaceColor;
+
+        float hash(vec3 point) {
+          point = fract(point * 0.3183099 + 0.1);
+          point *= 17.0;
+          return fract(point.x * point.y * point.z * (point.x + point.y + point.z));
+        }
+
+        float valueNoise(vec3 point) {
+          vec3 cell = floor(point);
+          vec3 blend = fract(point);
+          blend = blend * blend * (3.0 - 2.0 * blend);
+          return mix(
+            mix(
+              mix(hash(cell), hash(cell + vec3(1.0, 0.0, 0.0)), blend.x),
+              mix(hash(cell + vec3(0.0, 1.0, 0.0)), hash(cell + vec3(1.0, 1.0, 0.0)), blend.x),
+              blend.y
+            ),
+            mix(
+              mix(hash(cell + vec3(0.0, 0.0, 1.0)), hash(cell + vec3(1.0, 0.0, 1.0)), blend.x),
+              mix(hash(cell + vec3(0.0, 1.0, 1.0)), hash(cell + vec3(1.0, 1.0, 1.0)), blend.x),
+              blend.y
+            ),
+            blend.z
+          );
+        }
+
+        float fractalNoise(vec3 point) {
+          float total = 0.0;
+          float amplitude = 0.5;
+          for (int octave = 0; octave < 5; octave++) {
+            total += amplitude * valueNoise(point);
+            point = point * 2.03 + vec3(11.7, 5.3, 2.9);
+            amplitude *= 0.5;
+          }
+          return total;
+        }
+
+        vec3 atmosphereColor(float height) {
+          vec3 ember = vec3(0.92, 0.24, 0.05);
+          vec3 amber = vec3(1.0, 0.52, 0.10);
+          vec3 gold = vec3(1.0, 0.84, 0.52);
+          vec3 pale = vec3(0.78, 0.88, 1.0);
+          vec3 blue = vec3(0.14, 0.34, 0.86);
+          vec3 deep = vec3(0.03, 0.07, 0.30);
+          vec3 color = mix(ember, amber, smoothstep(0.0, 0.14, height));
+          color = mix(color, gold, smoothstep(0.10, 0.27, height));
+          color = mix(color, pale, smoothstep(0.23, 0.40, height));
+          color = mix(color, blue, smoothstep(0.36, 0.60, height));
+          color = mix(color, deep, smoothstep(0.56, 0.86, height));
+          return color;
+        }
+
+        void main() {
+          vec2 point = (gl_FragCoord.xy - 0.5 * viewportSize) / viewportSize.y;
+          vec2 fromCenter = point - limbCenter;
+          float centerDistance = length(fromCenter);
+          float altitude = centerDistance - limbRadius;
+          vec2 radial = fromCenter / centerDistance;
+          vec2 sunDirection = vec2(sin(sunAzimuth), cos(sunAzimuth));
+          float sunAngle = atan(
+            abs(radial.x * sunDirection.y - radial.y * sunDirection.x),
+            dot(radial, sunDirection)
+          );
+          float arcDistance = sunAngle * limbRadius;
+          float warmReach = exp(-pow(arcDistance / glowSpread, 2.0));
+          float coolReach = 0.06 + 0.94 * exp(-pow(arcDistance / (glowSpread * 2.6), 2.0));
+
+          vec3 light = vec3(0.0);
+          float spaceShade = 1.0;
+
+          if (altitude > 0.0) {
+            float height = altitude / atmosphereHeight;
+            float layerReach = mix(warmReach, coolReach, smoothstep(0.22, 0.46, height));
+            float density = mix(1.0, 0.34, smoothstep(0.28, 0.6, height));
+            density *= 1.0 - smoothstep(0.62, 1.0, height);
+            light += atmosphereColor(height) * density * layerReach * glowIntensity * 1.5;
+          } else {
+            vec2 disc = fromCenter / limbRadius;
+            float depth = sqrt(max(0.0, 1.0 - dot(disc, disc)));
+            vec3 normal = vec3(disc, depth);
+            float incidence = dot(normal, lightDirection);
+            float daylight = smoothstep(-0.02, 0.24, incidence);
+            spaceShade = 0.5;
+            if (daylight > 0.001) {
+              float turn = surfaceTime;
+              vec3 surface = vec3(
+                normal.x,
+                normal.y * cos(turn) - normal.z * sin(turn),
+                normal.y * sin(turn) + normal.z * cos(turn)
+              );
+              float swirl = fractalNoise(surface * 3.1 + 7.0);
+              float cloud = fractalNoise(surface * vec3(9.0, 9.0, 5.0) + swirl * 2.2);
+              cloud += (fractalNoise(surface * 31.0 + swirl * 4.0) - 0.5) * 0.16;
+              float cloudCover = smoothstep(0.40, 0.60, cloud);
+              float cloudDepth = smoothstep(0.50, 0.78, cloud);
+              vec3 ocean = vec3(0.014, 0.05, 0.13);
+              vec3 albedo = mix(ocean, mix(vec3(0.62), vec3(1.0), cloudDepth), cloudCover);
+              vec3 sunlight = mix(
+                vec3(1.0, 0.36, 0.10),
+                vec3(1.0, 0.92, 0.80),
+                smoothstep(0.02, 0.30, incidence)
+              );
+              light += albedo * sunlight * daylight * 1.6;
+            }
+            float haze = exp(altitude / min(atmosphereHeight * 0.8, 0.028));
+            light += atmosphereColor(0.07) * haze * warmReach * glowIntensity * 1.1;
+            light += vec3(0.10, 0.24, 0.60) * exp(altitude / min(atmosphereHeight * 2.4, 0.09))
+              * coolReach * glowIntensity * 0.12;
+          }
+
+          vec2 sunPosition = limbCenter + sunDirection * (limbRadius + sunElevation);
+          float sunDistance = length(point - sunPosition);
+          float sunPresence = smoothstep(-0.03, 0.008, sunElevation);
+          float aboveLimb = smoothstep(-0.003, 0.003, altitude);
+          vec3 sunColor = mix(
+            vec3(1.0, 0.50, 0.16),
+            vec3(1.0, 0.94, 0.84),
+            smoothstep(0.0, 0.03, sunElevation)
+          );
+          float sunCore = smoothstep(0.011, 0.005, sunDistance) * aboveLimb * 8.0;
+          float sunHalo = 1.1 * exp(-sunDistance / 0.03)
+            + 0.34 * exp(-sunDistance / 0.12)
+            + 0.06 * exp(-sunDistance / 0.45);
+          float limbStreak = exp(-abs(altitude - max(sunElevation, 0.002)) / 0.005)
+            * exp(-arcDistance / 0.42) * 0.9;
+          light += sunColor * sunPresence
+            * (sunCore + (sunHalo + limbStreak) * mix(0.22, 1.0, aboveLimb));
+
+          vec3 color = spaceColor * spaceShade + (1.0 - exp(-light * 1.25));
+          float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+          color += (grain - 0.5) / 255.0;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `;
+
+      function createHorizonRenderer(canvas) {
+        const context = canvas.getContext('webgl', { antialias: false, alpha: false });
+        if (!context) {
+          return null;
+        }
+
+        function compileShader(type, source) {
+          const shader = context.createShader(type);
+          context.shaderSource(shader, source);
+          context.compileShader(shader);
+          if (!context.getShaderParameter(shader, context.COMPILE_STATUS)) {
+            throw new Error(
+              `Horizon shader failed to compile: ${context.getShaderInfoLog(shader)}`,
+            );
+          }
+          return shader;
+        }
+
+        const program = context.createProgram();
+        context.attachShader(program, compileShader(context.VERTEX_SHADER, horizonVertexShader));
+        context.attachShader(
+          program,
+          compileShader(context.FRAGMENT_SHADER, horizonFragmentShader),
+        );
+        context.linkProgram(program);
+        if (!context.getProgramParameter(program, context.LINK_STATUS)) {
+          throw new Error(`Horizon program failed to link: ${context.getProgramInfoLog(program)}`);
+        }
+        context.useProgram(program);
+
+        const fullScreenTriangle = context.createBuffer();
+        context.bindBuffer(context.ARRAY_BUFFER, fullScreenTriangle);
+        context.bufferData(
+          context.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 3, -1, -1, 3]),
+          context.STATIC_DRAW,
+        );
+        const positionLocation = context.getAttribLocation(program, 'position');
+        context.enableVertexAttribArray(positionLocation);
+        context.vertexAttribPointer(positionLocation, 2, context.FLOAT, false, 0, 0);
+
+        const uniformLocation = (name) => context.getUniformLocation(program, name);
+        const uniforms = {
+          viewportSize: uniformLocation('viewportSize'),
+          limbCenter: uniformLocation('limbCenter'),
+          limbRadius: uniformLocation('limbRadius'),
+          atmosphereHeight: uniformLocation('atmosphereHeight'),
+          glowSpread: uniformLocation('glowSpread'),
+          glowIntensity: uniformLocation('glowIntensity'),
+          sunAzimuth: uniformLocation('sunAzimuth'),
+          sunElevation: uniformLocation('sunElevation'),
+          lightDirection: uniformLocation('lightDirection'),
+          surfaceTime: uniformLocation('surfaceTime'),
+          spaceColor: uniformLocation('spaceColor'),
+        };
+
+        function setPixelSize(width, height) {
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
+        }
+
+        function fitToDisplaySize() {
+          const pixelRatio = Math.min(window.devicePixelRatio, canvas.clientWidth < 768 ? 1.5 : 2);
+          setPixelSize(
+            Math.max(1, Math.round(canvas.clientWidth * pixelRatio)),
+            Math.max(1, Math.round(canvas.clientHeight * pixelRatio)),
+          );
+        }
+
+        function render(scene) {
+          context.viewport(0, 0, canvas.width, canvas.height);
+          context.uniform2f(uniforms.viewportSize, canvas.width, canvas.height);
+          context.uniform2f(uniforms.limbCenter, scene.limbCenter[0], scene.limbCenter[1]);
+          context.uniform1f(uniforms.limbRadius, scene.limbRadius);
+          context.uniform1f(uniforms.atmosphereHeight, scene.atmosphereHeight);
+          context.uniform1f(uniforms.glowSpread, scene.glowSpread);
+          context.uniform1f(uniforms.glowIntensity, scene.glowIntensity);
+          context.uniform1f(uniforms.sunAzimuth, scene.sunAzimuth);
+          context.uniform1f(uniforms.sunElevation, scene.sunElevation);
+          context.uniform3fv(uniforms.lightDirection, scene.lightDirection);
+          context.uniform1f(uniforms.surfaceTime, scene.surfaceTime);
+          context.uniform3fv(uniforms.spaceColor, SPACE_COLOR);
+          context.drawArrays(context.TRIANGLES, 0, 3);
+        }
+
+        return { canvas, render, fitToDisplaySize, setPixelSize };
+      }
+
+      function orbitLimbRadius(aspectRatio) {
+        return clamp(1.9 * aspectRatio + 0.2, 0.9, 3.4);
+      }
+
+      function grazingLight(sunAzimuth, terminatorDepth) {
+        return normalize([
+          Math.sin(sunAzimuth) * terminatorDepth,
+          Math.cos(sunAzimuth) * terminatorDepth,
+          -1,
+        ]);
+      }
+
+      function describeOrbitScene({ aspectRatio, sunriseProgress, sunLift, surfaceTime }) {
+        const limbRadius = orbitLimbRadius(aspectRatio);
+        const limbTop = aspectRatio < 0.8 ? -0.27 : -0.18;
+        const crest = smoothstep(0.35, 1, sunriseProgress);
+        const sunAzimuth = (-0.07 * Math.min(aspectRatio, 1.8)) / limbRadius;
+        return {
+          limbCenter: [aspectRatio * 0.24, limbTop - limbRadius],
+          limbRadius,
+          atmosphereHeight: 0.034,
+          glowSpread: mix(
+            0.03,
+            0.2 + 0.24 * Math.min(aspectRatio, 1.8),
+            easeOutCubic(sunriseProgress),
+          ),
+          glowIntensity: smoothstep(0, 0.45, sunriseProgress),
+          sunAzimuth,
+          sunElevation: mix(-0.035, 0.006, crest) + sunLift * 0.05,
+          lightDirection: grazingLight(sunAzimuth, 0.02 + 0.3 * crest + sunLift * 0.25),
+          surfaceTime,
+        };
+      }
+
+      function describeJourneyScene({ aspectRatio, progress }) {
+        const orbit = describeOrbitScene({
+          aspectRatio,
+          sunriseProgress: 1,
+          sunLift: 0,
+          surfaceTime: 0.4,
+        });
+        const curvature = mix(1 / 70, 1 / orbit.limbRadius, Math.pow(progress, 2.2));
+        const limbRadius = 1 / curvature;
+        const limbTop = mix(
+          -0.2,
+          orbit.limbCenter[1] + orbit.limbRadius,
+          smoothstep(0, 1, progress),
+        );
+        const sunArcOffset = orbit.sunAzimuth * orbit.limbRadius;
+        const sunAzimuth = sunArcOffset / limbRadius;
+        const crest = smoothstep(0.8, 1, progress);
+        return {
+          limbCenter: [mix(0, orbit.limbCenter[0], progress), limbTop - limbRadius],
+          limbRadius,
+          atmosphereHeight: mixLogarithmic(
+            0.4,
+            orbit.atmosphereHeight,
+            smoothstep(0, 0.82, progress),
+          ),
+          glowSpread: mixLogarithmic(1.5, orbit.glowSpread, smoothstep(0.05, 0.9, progress)),
+          glowIntensity: mix(0.6, 1, progress),
+          sunAzimuth,
+          sunElevation: mix(-0.09, orbit.sunElevation, crest),
+          lightDirection: grazingLight(sunAzimuth, 0.32 * crest),
+          surfaceTime: 0.4,
+        };
+      }
+
+      function describeStationBackdropScene({ aspectRatio }) {
+        const limbRadius = orbitLimbRadius(aspectRatio) * 1.5;
+        const sunAzimuth = (-aspectRatio * 0.62) / limbRadius;
+        return {
+          limbCenter: [aspectRatio * 0.1, -0.37 - limbRadius],
+          limbRadius,
+          atmosphereHeight: 0.03,
+          glowSpread: 0.34 * Math.min(aspectRatio, 1.8),
+          glowIntensity: 0.9,
+          sunAzimuth,
+          sunElevation: -0.02,
+          lightDirection: grazingLight(sunAzimuth, 0.1),
+          surfaceTime: 1.3,
+        };
+      }
+
+      const windowScenes = {
+        sunrise: {
+          limbCenter: [0.1, -0.16 - 1.5],
+          limbRadius: 1.5,
+          atmosphereHeight: 0.05,
+          glowSpread: 0.5,
+          glowIntensity: 1,
+          sunAzimuth: -0.06,
+          sunElevation: 0.012,
+          lightDirection: grazingLight(-0.06, 0.34),
+          surfaceTime: 2.1,
+        },
+        sunset: {
+          limbCenter: [-0.12, -0.1 - 1.5],
+          limbRadius: 1.5,
+          atmosphereHeight: 0.06,
+          glowSpread: 0.3,
+          glowIntensity: 0.9,
+          sunAzimuth: 0.1,
+          sunElevation: -0.05,
+          lightDirection: grazingLight(0.1, 0.0),
+          surfaceTime: 3.4,
+        },
+        surface: {
+          limbCenter: [0.15, -0.1],
+          limbRadius: 0.95,
+          atmosphereHeight: 0.04,
+          glowSpread: 3,
+          glowIntensity: 0.6,
+          sunAzimuth: 0.5,
+          sunElevation: 0.3,
+          lightDirection: normalize([0.45, 0.4, 0.8]),
+          surfaceTime: 5.2,
+        },
+        earth: {
+          limbCenter: [0, -0.62],
+          limbRadius: 0.74,
+          atmosphereHeight: 0.028,
+          glowSpread: 3,
+          glowIntensity: 0.55,
+          sunAzimuth: 0.9,
+          sunElevation: 0.4,
+          lightDirection: normalize([0.55, 0.6, 0.5]),
+          surfaceTime: 4.1,
+        },
+      };
+
+      const stillRenderer = createHorizonRenderer(document.createElement('canvas'));
+
+      function paintStill(targetCanvas, describeScene) {
+        if (!stillRenderer || targetCanvas.clientWidth === 0) {
+          return;
+        }
+        const pixelRatio = Math.min(window.devicePixelRatio, 2);
+        const width = Math.round(targetCanvas.clientWidth * pixelRatio);
+        const height = Math.round(targetCanvas.clientHeight * pixelRatio);
+        targetCanvas.width = width;
+        targetCanvas.height = height;
+        stillRenderer.setPixelSize(width, height);
+        stillRenderer.render(describeScene({ aspectRatio: width / height }));
+        targetCanvas.getContext('2d').drawImage(stillRenderer.canvas, 0, 0);
+      }
+
+      function buildTallies() {
+        for (const tally of document.querySelectorAll('[data-tally-days]')) {
+          const dayCount = Number(tally.dataset.tallyDays);
+          for (let dayIndex = 0; dayIndex < dayCount; dayIndex += 1) {
+            const day = document.createElement('span');
+            day.className = 'tally__day';
+            tally.append(day);
+          }
+          lightTally(tally, Number(tally.dataset.tallyLit ?? 0));
+          if (tally.dataset.tallyOutside) {
+            const outsideSunrise = Number(tally.dataset.tallyOutside) - 1;
+            const outsideTick = document.createElement('span');
+            outsideTick.className = 'tally__outside-tick';
+            outsideTick.style.setProperty(
+              '--tick-index',
+              String(outsideSunrise % SUNRISES_PER_DAY),
+            );
+            tally.children[Math.floor(outsideSunrise / SUNRISES_PER_DAY)].append(outsideTick);
+          }
+        }
+      }
+
+      function lightTally(tally, litSunrises) {
+        [...tally.children].forEach((day, dayIndex) => {
+          const litInDay = clamp(litSunrises - dayIndex * SUNRISES_PER_DAY, 0, SUNRISES_PER_DAY);
+          day.style.setProperty('--lit-ticks', String(litInDay));
+        });
+      }
+
+      function startHero() {
+        const section = document.querySelector('.hero');
+        const canvas = document.querySelector('[data-hero-canvas]');
+        const tally = document.querySelector('[data-hero-tally]');
+        const renderer = createHorizonRenderer(canvas);
+        if (!renderer) {
+          document.documentElement.classList.add('webgl-unavailable');
+          lightTally(tally, 1);
+          return;
+        }
+
+        const startedAt = performance.now();
+        let sectionIsVisible = true;
+        let firstSunriseIsLit = false;
+
+        function paint(now) {
+          const elapsed = now - startedAt;
+          const sunriseProgress = motionIsFull
+            ? clamp(elapsed / HERO_SUNRISE_DURATION_MILLISECONDS, 0, 1)
+            : 1;
+          if (!firstSunriseIsLit && sunriseProgress >= HERO_SUN_CRESTS_AT) {
+            firstSunriseIsLit = true;
+            lightTally(tally, 1);
+          }
+          renderer.fitToDisplaySize();
+          renderer.render(
+            describeOrbitScene({
+              aspectRatio: canvas.width / canvas.height,
+              sunriseProgress,
+              sunLift: clamp(window.scrollY / section.offsetHeight, 0, 1),
+              surfaceTime: motionIsFull ? elapsed * 0.000012 : 0,
+            }),
+          );
+          canvas.classList.add('is-painted');
+        }
+
+        if (!motionIsFull) {
+          paint(startedAt);
+          new ResizeObserver(() => paint(performance.now())).observe(canvas);
+          window.addEventListener('scroll', () => paint(performance.now()), { passive: true });
+          return;
+        }
+
+        new IntersectionObserver(([entry]) => {
+          sectionIsVisible = entry.isIntersecting;
+        }).observe(section);
+
+        function animate(now) {
+          if (sectionIsVisible) {
+            paint(now);
+          }
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function startJourney() {
+        const section = document.querySelector('.journey');
+        const stages = [...document.querySelectorAll('[data-journey-stage]')];
+        const tally = document.querySelector('[data-journey-tally]');
+
+        if (!motionIsFull) {
+          lightTally(tally, 1);
+          const paintStills = () => {
+            for (const stage of stages) {
+              const progress = Number(stage.dataset.stillProgress);
+              paintStill(stage.querySelector('[data-journey-still]'), ({ aspectRatio }) =>
+                describeJourneyScene({ aspectRatio, progress }),
+              );
+            }
+          };
+          paintStills();
+          new ResizeObserver(paintStills).observe(section);
+          return;
+        }
+
+        const canvas = document.querySelector('[data-journey-canvas]');
+        const altitudeLabel = document.querySelector('[data-journey-altitude]');
+        const progressFill = document.querySelector('[data-journey-progress]');
+        const renderer = createHorizonRenderer(canvas);
+        const stageWindows = [
+          [-1, 0.27],
+          [0.35, 0.62],
+          [0.7, 2],
+        ];
+        let paintedProgress = -1;
+        let paintedWidth = 0;
+        let paintedHeight = 0;
+
+        function paint() {
+          const bounds = section.getBoundingClientRect();
+          const scrollable = bounds.height - window.innerHeight;
+          const progress = clamp(-bounds.top / scrollable, 0, 1);
+          const sizeChanged =
+            canvas.clientWidth !== paintedWidth || canvas.clientHeight !== paintedHeight;
+          if (progress === paintedProgress && !sizeChanged) {
+            return;
+          }
+          paintedProgress = progress;
+          paintedWidth = canvas.clientWidth;
+          paintedHeight = canvas.clientHeight;
+
+          const climb = clamp(progress / 0.9, 0, 1);
+          altitudeLabel.textContent = String(
+            Math.round(ORBIT_ALTITUDE_KILOMETRES * Math.pow(climb, 1.9)),
+          );
+          progressFill.style.transform = `scaleX(${climb})`;
+          lightTally(tally, progress > 0.93 ? 1 : 0);
+
+          stages.forEach((stage, stageIndex) => {
+            const [appearsAt, leavesAt] = stageWindows[stageIndex];
+            const visibility =
+              smoothstep(appearsAt - 0.04, appearsAt + 0.04, progress) *
+              (1 - smoothstep(leavesAt - 0.04, leavesAt + 0.04, progress));
+            stage.style.opacity = String(visibility);
+            stage.style.transform = `translateY(${(1 - visibility) * 16}px)`;
+            stage.style.visibility = visibility === 0 ? 'hidden' : 'visible';
+          });
+
+          if (renderer) {
+            renderer.fitToDisplaySize();
+            renderer.render(
+              describeJourneyScene({ aspectRatio: canvas.width / canvas.height, progress: climb }),
+            );
+            canvas.classList.add('is-painted');
+          }
+        }
+
+        let sectionIsVisible = false;
+        new IntersectionObserver(([entry]) => {
+          sectionIsVisible = entry.isIntersecting;
+        }).observe(section);
+
+        function animate() {
+          if (sectionIsVisible) {
+            paint();
+          }
+          requestAnimationFrame(animate);
+        }
+        paint();
+        requestAnimationFrame(animate);
+      }
+
+      function createElement(tagName, className, textContent) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        if (textContent !== undefined) {
+          element.textContent = textContent;
+        }
+        return element;
+      }
+
+      function renderRoomPanel(panel, room) {
+        const content = createElement('div', 'room-panel__content');
+
+        if (room.windowScene) {
+          const windowCanvas = createElement('canvas', 'room-panel__window');
+          windowCanvas.setAttribute('aria-hidden', 'true');
+          content.append(windowCanvas);
+        }
+
+        const heading = createElement('div', '');
+        heading.append(
+          createElement('p', 'label', `${room.kind} · ${room.facing}`),
+          createElement('h3', 'display room-panel__name', room.name),
+        );
+        content.append(heading, createElement('p', 'room-panel__description', room.description));
+
+        const facts = createElement('dl', 'fact-list');
+        for (const [term, value] of room.facts) {
+          const row = createElement('div', 'fact-list__row');
+          row.append(
+            createElement('dt', 'fact-list__term', term),
+            createElement('dd', 'fact-list__value', value),
+          );
+          facts.append(row);
+        }
+        content.append(facts);
+
+        if (room.cabinId) {
+          const reserveLink = createElement('a', 'button button--quiet', `Reserve ${room.name}`);
+          reserveLink.href = '#reservation';
+          reserveLink.addEventListener('click', () => chooseCabin(room.cabinId));
+          const actionRow = createElement('div', '');
+          actionRow.append(reserveLink);
+          content.append(actionRow);
+        }
+
+        panel.replaceChildren(content);
+
+        if (room.windowScene) {
+          paintStill(
+            content.querySelector('.room-panel__window'),
+            () => windowScenes[room.windowScene],
+          );
+        }
+      }
+
+      function startStation() {
+        const section = document.querySelector('.station');
+        const stage = document.querySelector('.station__stage');
+        const viewport = document.querySelector('[data-station-viewport]');
+        const backdrop = document.querySelector('[data-station-backdrop]');
+        const modelCanvas = document.querySelector('[data-station-model]');
+        const status = document.querySelector('[data-station-status]');
+        const roomList = document.querySelector('[data-station-rooms]');
+        const panel = document.querySelector('[data-room-panel]');
+        const roomButtons = new Map();
+        let selectedRoomId = null;
+        let stationView = null;
+
+        function selectRoom(roomId) {
+          selectedRoomId = selectedRoomId === roomId ? null : roomId;
+          for (const [buttonRoomId, button] of roomButtons) {
+            button.setAttribute('aria-pressed', String(buttonRoomId === selectedRoomId));
+          }
+          if (selectedRoomId) {
+            renderRoomPanel(panel, findRoom(selectedRoomId));
+          } else {
+            panel.replaceChildren();
+          }
+          stage.classList.toggle('has-selection', Boolean(selectedRoomId));
+          stationView?.showSelection(selectedRoomId);
+        }
+
+        for (const room of stationRooms) {
+          const item = document.createElement('li');
+          const button = createElement('button', 'room-button');
+          button.type = 'button';
+          button.setAttribute('aria-pressed', 'false');
+          button.append(
+            createElement('span', 'room-button__marker'),
+            createElement('span', 'room-button__name', room.name),
+            createElement('span', 'room-button__kind', room.kind),
+          );
+          button.addEventListener('click', () => selectRoom(room.id));
+          roomButtons.set(room.id, button);
+          item.append(button);
+          roomList.append(item);
+        }
+
+        const paintBackdrop = () => paintStill(backdrop, describeStationBackdropScene);
+        paintBackdrop();
+        new ResizeObserver(paintBackdrop).observe(viewport);
+
+        const loadWhenNear = new IntersectionObserver(
+          async ([entry]) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+            loadWhenNear.disconnect();
+            status.textContent = 'Loading the station…';
+            try {
+              stationView = await createStationView({
+                viewport,
+                canvas: modelCanvas,
+                onRoomChosen: selectRoom,
+              });
+              stationView.showSelection(selectedRoomId);
+              status.textContent = '';
+            } catch (error) {
+              status.textContent = 'The 3D model could not load. Every room is still listed here.';
+              throw error;
+            }
+          },
+          { rootMargin: '100% 0px' },
+        );
+        loadWhenNear.observe(section);
+      }
+
+      async function createStationView({ viewport, canvas, onRoomChosen }) {
+        const THREE = await import('three');
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.setClearColor(0x000000, 0);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(22, 1, 1, 400);
+        const sunDirection = new THREE.Vector3(-0.9, -0.14, 0.22).normalize();
+
+        const environmentScene = new THREE.Scene();
+        environmentScene.add(
+          new THREE.Mesh(
+            new THREE.SphereGeometry(50, 32, 16),
+            new THREE.ShaderMaterial({
+              side: THREE.BackSide,
+              uniforms: { sunDirection: { value: sunDirection } },
+              vertexShader: `
+                varying vec3 viewDirection;
+                void main() {
+                  viewDirection = normalize(position);
+                  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+              `,
+              fragmentShader: `
+                varying vec3 viewDirection;
+                uniform vec3 sunDirection;
+                void main() {
+                  vec3 direction = normalize(viewDirection);
+                  float towardSun = max(dot(direction, sunDirection), 0.0);
+                  float earth = smoothstep(-0.05, -0.6, direction.y);
+                  float limb = exp(-pow((direction.y + 0.18) / 0.05, 2.0));
+                  vec3 color = vec3(0.03, 0.07, 0.16) * earth;
+                  color += vec3(0.25, 0.45, 1.0) * limb * 0.5;
+                  color += vec3(1.0, 0.55, 0.2) * limb * pow(towardSun, 3.0) * 6.0;
+                  color += vec3(1.0, 0.85, 0.65) * pow(towardSun, 900.0) * 240.0;
+                  gl_FragColor = vec4(color, 1.0);
+                }
+              `,
+            }),
+          ),
+        );
+        const environmentGenerator = new THREE.PMREMGenerator(renderer);
+        scene.environment = environmentGenerator.fromScene(environmentScene, 0.01).texture;
+        environmentGenerator.dispose();
+
+        const sunlight = new THREE.DirectionalLight(0xffd6a8, 4.2);
+        sunlight.position.copy(sunDirection).multiplyScalar(60);
+        sunlight.castShadow = true;
+        sunlight.shadow.mapSize.setScalar(viewport.clientWidth < 768 ? 1024 : 2048);
+        sunlight.shadow.camera.left = -12;
+        sunlight.shadow.camera.right = 12;
+        sunlight.shadow.camera.top = 12;
+        sunlight.shadow.camera.bottom = -12;
+        sunlight.shadow.camera.near = 30;
+        sunlight.shadow.camera.far = 90;
+        sunlight.shadow.bias = -0.0004;
+        sunlight.shadow.normalBias = 0.03;
+        const earthshine = new THREE.HemisphereLight(0x14161c, 0x34506f, 0.95);
+        const limbLight = new THREE.DirectionalLight(0x8fa4c8, 0.3);
+        limbLight.position.set(0.8, -0.35, -0.5);
+        scene.add(sunlight, earthshine, limbLight);
+
+        function createPanelTexture({ size, background, lineColor, cellsAcross, cellsDown }) {
+          const textureCanvas = document.createElement('canvas');
+          textureCanvas.width = size;
+          textureCanvas.height = size;
+          const context = textureCanvas.getContext('2d');
+          context.fillStyle = background;
+          context.fillRect(0, 0, size, size);
+          for (let column = 0; column < cellsAcross; column += 1) {
+            for (let row = 0; row < cellsDown; row += 1) {
+              context.fillStyle = `rgba(0, 0, 0, ${((column * 7 + row * 13) % 5) * 0.012})`;
+              context.fillRect(
+                (column / cellsAcross) * size,
+                (row / cellsDown) * size,
+                size / cellsAcross,
+                size / cellsDown,
+              );
+            }
+          }
+          context.strokeStyle = lineColor;
+          context.lineWidth = Math.max(1, size / 256);
+          for (let column = 0; column <= cellsAcross; column += 1) {
+            const x = (column / cellsAcross) * size;
+            context.beginPath();
+            context.moveTo(x, 0);
+            context.lineTo(x, size);
+            context.stroke();
+          }
+          for (let row = 0; row <= cellsDown; row += 1) {
+            const y = (row / cellsDown) * size;
+            context.beginPath();
+            context.moveTo(0, y);
+            context.lineTo(size, y);
+            context.stroke();
+          }
+          const texture = new THREE.CanvasTexture(textureCanvas);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.wrapT = THREE.RepeatWrapping;
+          texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          return texture;
+        }
+
+        const hullTexture = createPanelTexture({
+          size: 512,
+          background: '#ffffff',
+          lineColor: 'rgba(40, 34, 28, 0.5)',
+          cellsAcross: 4,
+          cellsDown: 2,
+        });
+        const solarTexture = createPanelTexture({
+          size: 512,
+          background: '#0a0d16',
+          lineColor: 'rgba(150, 160, 190, 0.38)',
+          cellsAcross: 4,
+          cellsDown: 24,
+        });
+
+        const hullColor = new THREE.Color(0xcbc4b6);
+        const amberColor = new THREE.Color(0xf2a33a);
+
+        function createHullMaterial(repeatAround, repeatAlong) {
+          const texture = hullTexture.clone();
+          texture.repeat.set(repeatAround, repeatAlong);
+          return new THREE.MeshStandardMaterial({
+            color: hullColor.clone(),
+            map: texture,
+            bumpMap: texture,
+            bumpScale: 0.6,
+            roughness: 0.68,
+            metalness: 0.1,
+            envMapIntensity: 0.6,
+          });
+        }
+
+        const darkMetalMaterial = new THREE.MeshStandardMaterial({
+          color: 0x2a2724,
+          roughness: 0.45,
+          metalness: 0.8,
+        });
+        const seamMaterial = new THREE.MeshStandardMaterial({
+          color: 0x8f887c,
+          roughness: 0.5,
+          metalness: 0.5,
+        });
+        const foilMaterial = new THREE.MeshStandardMaterial({
+          color: 0x8f6224,
+          roughness: 0.55,
+          metalness: 1,
+          envMapIntensity: 0.9,
+        });
+        const glassMaterial = new THREE.MeshStandardMaterial({
+          color: 0x0b0d12,
+          roughness: 0.08,
+          metalness: 0.9,
+          envMapIntensity: 2.2,
+          flatShading: true,
+        });
+        const solarMaterial = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: solarTexture,
+          roughness: 0.34,
+          metalness: 0.5,
+          envMapIntensity: 0.55,
+        });
+        const radiatorMaterial = new THREE.MeshStandardMaterial({
+          color: 0xe9e4da,
+          roughness: 0.7,
+          metalness: 0.05,
+        });
+
+        function createInteriorGlowTexture() {
+          const size = 128;
+          const textureCanvas = document.createElement('canvas');
+          textureCanvas.width = size;
+          textureCanvas.height = size;
+          const context = textureCanvas.getContext('2d');
+          const glow = context.createRadialGradient(
+            size * 0.42,
+            size * 0.56,
+            0,
+            size / 2,
+            size / 2,
+            size / 2,
+          );
+          glow.addColorStop(0, '#ffe2b0');
+          glow.addColorStop(0.45, '#f2a33a');
+          glow.addColorStop(1, '#3a1c06');
+          context.fillStyle = glow;
+          context.fillRect(0, 0, size, size);
+          const texture = new THREE.CanvasTexture(textureCanvas);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          return texture;
+        }
+
+        const interiorGlowTexture = createInteriorGlowTexture();
+
+        function createWindowLightMaterial() {
+          return new THREE.MeshStandardMaterial({
+            color: 0x0d0a07,
+            emissive: 0xffffff,
+            emissiveMap: interiorGlowTexture,
+            emissiveIntensity: 1.25,
+            roughness: 0.2,
+            metalness: 0.4,
+          });
+        }
+
+        const station = new THREE.Group();
+        scene.add(station);
+        const upAxis = new THREE.Vector3(0, 1, 0);
+        const roomParts = new Map();
+        const pickableMeshes = [];
+
+        function registerRoom(roomId, outwardAxis) {
+          const part = {
+            hullMaterials: [],
+            outwardAxis: new THREE.Vector3(...outwardAxis).normalize(),
+            highlight: 0,
+            dimming: 0,
+          };
+          roomParts.set(roomId, part);
+          return part;
+        }
+
+        function addMesh(parent, geometry, material, roomId) {
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          if (roomId) {
+            mesh.userData.roomId = roomId;
+            pickableMeshes.push(mesh);
+          }
+          parent.add(mesh);
+          return mesh;
+        }
+
+        function addPressureModule({ roomId, axis, center, length, radius, endWindowRadius }) {
+          const module = new THREE.Group();
+          module.position.set(...center);
+          module.quaternion.setFromUnitVectors(upAxis, new THREE.Vector3(...axis).normalize());
+          station.add(module);
+
+          const circumference = 2 * Math.PI * radius;
+          const hullMaterial = createHullMaterial(
+            Math.max(1, Math.round(circumference / 2.8)),
+            Math.max(1, Math.round(length / 1.6)),
+          );
+          if (roomId) {
+            roomParts.get(roomId).hullMaterials.push(hullMaterial);
+          }
+
+          addMesh(
+            module,
+            new THREE.CylinderGeometry(radius, radius, length, 64, 1, true),
+            hullMaterial,
+            roomId,
+          );
+          const seamCount = Math.round(length / 0.8);
+          for (let seamIndex = 1; seamIndex < seamCount; seamIndex += 1) {
+            const seam = addMesh(
+              module,
+              new THREE.CylinderGeometry(radius * 1.006, radius * 1.006, 0.035, 64, 1, true),
+              seamMaterial,
+              roomId,
+            );
+            seam.position.y = -length / 2 + (seamIndex / seamCount) * length;
+          }
+          const capLength = radius * 0.34;
+          for (const direction of [1, -1]) {
+            const cap = addMesh(
+              module,
+              new THREE.CylinderGeometry(
+                direction === 1 ? radius * 0.7 : radius,
+                direction === 1 ? radius : radius * 0.7,
+                capLength,
+                64,
+              ),
+              hullMaterial,
+              roomId,
+            );
+            cap.position.y = direction * (length / 2 + capLength / 2);
+            const collar = addMesh(
+              module,
+              new THREE.CylinderGeometry(radius * 1.012, radius * 1.012, 0.07, 64, 1, true),
+              darkMetalMaterial,
+              roomId,
+            );
+            collar.position.y = direction * (length / 2);
+          }
+
+          if (endWindowRadius) {
+            const windowLight = addMesh(
+              module,
+              new THREE.CircleGeometry(endWindowRadius, 48),
+              createWindowLightMaterial(),
+              roomId,
+            );
+            windowLight.rotation.x = -Math.PI / 2;
+            windowLight.position.y = length / 2 + capLength + 0.012;
+            const windowFrame = addMesh(
+              module,
+              new THREE.TorusGeometry(endWindowRadius, 0.045, 12, 48),
+              darkMetalMaterial,
+              roomId,
+            );
+            windowFrame.rotation.x = Math.PI / 2;
+            windowFrame.position.y = length / 2 + capLength + 0.012;
+          }
+          return module;
+        }
+
+        function addPorthole(module, { radius, height, angle, roomId }) {
+          const porthole = addMesh(
+            module,
+            new THREE.CircleGeometry(0.1, 24),
+            createWindowLightMaterial(),
+            roomId,
+          );
+          porthole.position.set(
+            Math.sin(angle) * (radius + 0.008),
+            height,
+            Math.cos(angle) * (radius + 0.008),
+          );
+          porthole.rotation.y = angle;
+        }
+
+        registerRoom('prograde', [1, 0, 0]);
+        registerRoom('nadir', [0, -1, 0]);
+        registerRoom('wake', [-1, 0, 0]);
+        registerRoom('table', [0.15, 0.62, 0.77]);
+        registerRoom('cupola', [0.2, -1, 0.1]);
+
+        const tableModule = addPressureModule({
+          roomId: 'table',
+          axis: [1, 0, 0],
+          center: [0, 0, 0],
+          length: 3.3,
+          radius: 1.2,
+        });
+        for (const height of [-0.9, -0.3, 0.3, 0.9]) {
+          addPorthole(tableModule, {
+            radius: 1.2,
+            height,
+            angle: Math.PI / 2 - 0.5,
+            roomId: 'table',
+          });
+        }
+
+        for (const nodeX of [-2.55, 2.55]) {
+          const node = addMesh(
+            station,
+            new THREE.CylinderGeometry(1.0, 1.0, 1.5, 48),
+            foilMaterial,
+          );
+          node.rotation.z = Math.PI / 2;
+          node.position.x = nodeX;
+        }
+
+        const progradeModule = addPressureModule({
+          roomId: 'prograde',
+          axis: [1, 0, 0],
+          center: [4.9, 0, 0],
+          length: 2.9,
+          radius: 1.0,
+          endWindowRadius: 0.55,
+        });
+        for (const height of [-0.6, 0.4]) {
+          addPorthole(progradeModule, {
+            radius: 1.0,
+            height,
+            angle: Math.PI / 2 - 0.5,
+            roomId: 'prograde',
+          });
+        }
+
+        addPressureModule({
+          roomId: 'nadir',
+          axis: [0, -1, 0],
+          center: [-2.55, -2.45, 0],
+          length: 2.4,
+          radius: 0.86,
+          endWindowRadius: 0.48,
+        });
+
+        for (const offsetZ of [-0.6, 0.6]) {
+          addPressureModule({
+            roomId: 'wake',
+            axis: [-1, 0, 0],
+            center: [-4.55, 0, offsetZ],
+            length: 2.2,
+            radius: 0.56,
+            endWindowRadius: 0.3,
+          });
+        }
+
+        const cupola = new THREE.Group();
+        cupola.position.set(2.55, -1.0, 0);
+        station.add(cupola);
+        const cupolaHullMaterial = createHullMaterial(3, 1);
+        roomParts.get('cupola').hullMaterials.push(cupolaHullMaterial);
+        const cupolaNeck = addMesh(
+          cupola,
+          new THREE.CylinderGeometry(0.8, 1.0, 0.45, 48),
+          cupolaHullMaterial,
+          'cupola',
+        );
+        cupolaNeck.position.y = -0.2;
+        const cupolaGlass = addMesh(
+          cupola,
+          new THREE.CylinderGeometry(1.0, 0.5, 0.62, 6),
+          glassMaterial,
+          'cupola',
+        );
+        cupolaGlass.position.y = -0.74;
+        const cupolaFrame = new THREE.LineSegments(
+          new THREE.EdgesGeometry(cupolaGlass.geometry),
+          new THREE.LineBasicMaterial({ color: 0x857c70 }),
+        );
+        cupolaFrame.position.copy(cupolaGlass.position);
+        cupola.add(cupolaFrame);
+        const cupolaLight = addMesh(
+          cupola,
+          new THREE.CircleGeometry(0.47, 6),
+          createWindowLightMaterial(),
+          'cupola',
+        );
+        cupolaLight.rotation.x = Math.PI / 2;
+        cupolaLight.rotation.z = Math.PI / 6;
+        cupolaLight.position.y = -1.06;
+
+        const capsule = new THREE.Group();
+        capsule.position.set(2.55, 1.0, 0);
+        station.add(capsule);
+        const capsuleMaterial = createHullMaterial(2, 1);
+        const dockingCollar = addMesh(
+          capsule,
+          new THREE.CylinderGeometry(0.42, 0.42, 0.4, 32),
+          darkMetalMaterial,
+        );
+        dockingCollar.position.y = 0.15;
+        const capsuleBody = addMesh(
+          capsule,
+          new THREE.CylinderGeometry(0.84, 0.5, 1.05, 48),
+          capsuleMaterial,
+        );
+        capsuleBody.position.y = 0.87;
+        const capsuleTrunk = addMesh(
+          capsule,
+          new THREE.CylinderGeometry(0.84, 0.84, 0.5, 48),
+          darkMetalMaterial,
+        );
+        capsuleTrunk.position.y = 1.64;
+
+        for (const nodeX of [-2.55, 2.55]) {
+          for (const side of [1, -1]) {
+            const wing = new THREE.Group();
+            wing.position.set(nodeX, 0, 0);
+            wing.rotation.z = 1.5;
+            station.add(wing);
+            const mast = addMesh(
+              wing,
+              new THREE.CylinderGeometry(0.06, 0.06, 7.6, 12),
+              darkMetalMaterial,
+            );
+            mast.rotation.x = Math.PI / 2;
+            mast.position.z = side * 4.7;
+            for (const blanketSide of [1, -1]) {
+              const blanket = addMesh(wing, new THREE.BoxGeometry(0.95, 0.03, 6.2), solarMaterial);
+              blanket.position.set(blanketSide * 0.56, 0, side * 5.3);
+            }
+          }
+        }
+
+        for (const side of [1, -1]) {
+          const radiator = addMesh(
+            station,
+            new THREE.BoxGeometry(1.3, 0.03, 2.3),
+            radiatorMaterial,
+          );
+          radiator.position.set(0, 0, side * 2.45);
+          radiator.rotation.z = 0.62;
+        }
+
+        const antenna = new THREE.Group();
+        antenna.position.set(-0.4, 1.2, 0);
+        station.add(antenna);
+        const antennaMast = addMesh(
+          antenna,
+          new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8),
+          darkMetalMaterial,
+        );
+        antennaMast.position.y = 0.45;
+        const antennaDish = addMesh(
+          antenna,
+          new THREE.SphereGeometry(0.55, 32, 12, 0, Math.PI * 2, 0, 0.75),
+          new THREE.MeshStandardMaterial({
+            color: 0xe9e4da,
+            roughness: 0.7,
+            metalness: 0.05,
+            side: THREE.DoubleSide,
+          }),
+        );
+        antennaDish.position.set(0, 1.42, 0);
+        antennaDish.rotation.set(Math.PI, 0, 0.5);
+
+        const restingOrientation = new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(0.42, -0.82, 0.12),
+        );
+        const focusDirection = new THREE.Vector3(0.52, 0.2, 0.83).normalize();
+        const worldVertical = new THREE.Vector3(0, 1, 0);
+        const worldHorizontal = new THREE.Vector3(1, 0, 0);
+        const STATION_RADIUS = 8.2;
+        const SELECTED_ZOOM = 0.78;
+
+        const view = {
+          targetOrientation: restingOrientation.clone(),
+          zoom: 1,
+          targetZoom: 1,
+          shift: 0,
+          targetShift: 0,
+          selectedRoomId: null,
+          hoveredRoomId: null,
+          visitorHasTurned: false,
+          isVisible: false,
+          needsFrame: true,
+        };
+        station.quaternion.copy(restingOrientation);
+
+        function requestFrame() {
+          view.needsFrame = true;
+        }
+
+        function turn(yaw, pitch) {
+          const rotation = new THREE.Quaternion()
+            .setFromAxisAngle(worldVertical, yaw)
+            .multiply(new THREE.Quaternion().setFromAxisAngle(worldHorizontal, pitch));
+          view.targetOrientation.premultiply(rotation);
+          station.quaternion.premultiply(rotation);
+          view.visitorHasTurned = true;
+          requestFrame();
+        }
+
+        function fitToViewport() {
+          const width = viewport.clientWidth;
+          const height = viewport.clientHeight;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 1.5 : 2));
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          const verticalHalfAngle = THREE.MathUtils.degToRad(camera.fov / 2);
+          const horizontalHalfAngle = Math.atan(Math.tan(verticalHalfAngle) * camera.aspect);
+          view.fittingDistance =
+            STATION_RADIUS / Math.sin(Math.min(verticalHalfAngle, horizontalHalfAngle));
+          view.panelShift = width >= 1024 ? Math.tan(horizontalHalfAngle) * 0.3 : 0;
+          view.targetShift = view.selectedRoomId ? view.panelShift : 0;
+          requestFrame();
+        }
+
+        function applyRoomEmphasis() {
+          for (const part of roomParts.values()) {
+            for (const material of part.hullMaterials) {
+              material.color.copy(hullColor).multiplyScalar(1 - 0.6 * part.dimming);
+              material.emissive.copy(amberColor).multiplyScalar(0.2 * part.highlight);
+            }
+          }
+        }
+
+        function advance(deltaSeconds) {
+          const easing = motionIsFull ? 1 - Math.exp(-deltaSeconds * 5) : 1;
+          let stillMoving = false;
+
+          if (motionIsFull && !view.visitorHasTurned && !view.selectedRoomId) {
+            const drift = new THREE.Quaternion().setFromAxisAngle(
+              worldVertical,
+              deltaSeconds * 0.05,
+            );
+            view.targetOrientation.premultiply(drift);
+            stillMoving = true;
+          }
+
+          if (station.quaternion.angleTo(view.targetOrientation) > 0.0005) {
+            station.quaternion.slerp(view.targetOrientation, easing);
+            stillMoving = true;
+          }
+          if (Math.abs(view.zoom - view.targetZoom) > 0.0005) {
+            view.zoom = mix(view.zoom, view.targetZoom, easing);
+            stillMoving = true;
+          }
+          if (Math.abs(view.shift - view.targetShift) > 0.0005) {
+            view.shift = mix(view.shift, view.targetShift, easing);
+            stillMoving = true;
+          }
+          for (const [roomId, part] of roomParts) {
+            const targetHighlight =
+              roomId === view.selectedRoomId ? 1 : roomId === view.hoveredRoomId ? 0.4 : 0;
+            const targetDimming = view.selectedRoomId && roomId !== view.selectedRoomId ? 1 : 0;
+            if (
+              Math.abs(part.highlight - targetHighlight) > 0.002 ||
+              Math.abs(part.dimming - targetDimming) > 0.002
+            ) {
+              part.highlight = mix(part.highlight, targetHighlight, easing);
+              part.dimming = mix(part.dimming, targetDimming, easing);
+              stillMoving = true;
+            }
+          }
+          applyRoomEmphasis();
+
+          const distance = view.fittingDistance * view.zoom;
+          camera.position.set(view.shift * distance, 0, distance);
+          camera.lookAt(view.shift * distance, 0, 0);
+          camera.updateProjectionMatrix();
+          return stillMoving;
+        }
+
+        let previousFrameAt = performance.now();
+        function animate(now) {
+          const deltaSeconds = Math.min((now - previousFrameAt) / 1000, 0.05);
+          previousFrameAt = now;
+          if (view.isVisible && view.needsFrame) {
+            view.needsFrame = advance(deltaSeconds);
+            renderer.render(scene, camera);
+            canvas.classList.add('is-painted');
+          }
+          requestAnimationFrame(animate);
+        }
+
+        function showSelection(roomId) {
+          view.selectedRoomId = roomId;
+          view.targetZoom = roomId ? SELECTED_ZOOM : 1;
+          view.targetShift = roomId ? view.panelShift : 0;
+          if (roomId) {
+            const outwardNow = roomParts
+              .get(roomId)
+              .outwardAxis.clone()
+              .applyQuaternion(view.targetOrientation);
+            const swing = new THREE.Quaternion().setFromUnitVectors(outwardNow, focusDirection);
+            view.targetOrientation.premultiply(swing);
+          }
+          requestFrame();
+        }
+
+        const raycaster = new THREE.Raycaster();
+        function roomAtPointer(event) {
+          const bounds = canvas.getBoundingClientRect();
+          const pointer = new THREE.Vector2(
+            ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+            -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
+          );
+          raycaster.setFromCamera(pointer, camera);
+          const [nearest] = raycaster.intersectObjects(pickableMeshes, false);
+          return nearest ? nearest.object.userData.roomId : null;
+        }
+
+        const drag = { pointerId: null, lastX: 0, lastY: 0, travelled: 0 };
+        const CLICK_TRAVEL_LIMIT = 6;
+        const RADIANS_PER_PIXEL = 0.006;
+        const RADIANS_PER_KEY_PRESS = Math.PI / 12;
+
+        viewport.addEventListener('pointerdown', (event) => {
+          drag.pointerId = event.pointerId;
+          drag.lastX = event.clientX;
+          drag.lastY = event.clientY;
+          drag.travelled = 0;
+          viewport.setPointerCapture(event.pointerId);
+        });
+
+        viewport.addEventListener('pointermove', (event) => {
+          if (drag.pointerId !== event.pointerId) {
+            if (event.pointerType === 'mouse') {
+              const hoveredRoomId = roomAtPointer(event);
+              if (hoveredRoomId !== view.hoveredRoomId) {
+                view.hoveredRoomId = hoveredRoomId;
+                viewport.classList.toggle('is-over-room', Boolean(hoveredRoomId));
+                requestFrame();
+              }
+            }
+            return;
+          }
+          const deltaX = event.clientX - drag.lastX;
+          const deltaY = event.clientY - drag.lastY;
+          drag.lastX = event.clientX;
+          drag.lastY = event.clientY;
+          drag.travelled += Math.abs(deltaX) + Math.abs(deltaY);
+          if (drag.travelled > CLICK_TRAVEL_LIMIT) {
+            viewport.classList.add('is-dragging');
+            turn(deltaX * RADIANS_PER_PIXEL, deltaY * RADIANS_PER_PIXEL);
+          }
+        });
+
+        function endDrag(event) {
+          if (drag.pointerId !== event.pointerId) {
+            return;
+          }
+          drag.pointerId = null;
+          viewport.classList.remove('is-dragging');
+          if (event.type === 'pointerup' && drag.travelled <= CLICK_TRAVEL_LIMIT) {
+            const roomId = roomAtPointer(event);
+            if (roomId) {
+              onRoomChosen(roomId);
+            }
+          }
+        }
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+
+        viewport.addEventListener('keydown', (event) => {
+          const turnsByKey = {
+            ArrowLeft: [-RADIANS_PER_KEY_PRESS, 0],
+            ArrowRight: [RADIANS_PER_KEY_PRESS, 0],
+            ArrowUp: [0, -RADIANS_PER_KEY_PRESS],
+            ArrowDown: [0, RADIANS_PER_KEY_PRESS],
+          };
+          const keyTurn = turnsByKey[event.key];
+          if (keyTurn) {
+            event.preventDefault();
+            turn(...keyTurn);
+          }
+        });
+
+        new ResizeObserver(fitToViewport).observe(viewport);
+        new IntersectionObserver(([entry]) => {
+          view.isVisible = entry.isIntersecting;
+          requestFrame();
+        }).observe(viewport);
+        fitToViewport();
+        requestAnimationFrame(animate);
+
+        return { showSelection };
+      }
+
+      function startMissionTiers() {
+        const toggles = [...document.querySelectorAll('.tier__toggle')];
+        for (const toggle of toggles) {
+          toggle.addEventListener('click', () => {
+            const willExpand = toggle.getAttribute('aria-expanded') !== 'true';
+            for (const otherToggle of toggles) {
+              const isThisToggle = otherToggle === toggle;
+              otherToggle.setAttribute('aria-expanded', String(isThisToggle && willExpand));
+              document.getElementById(otherToggle.getAttribute('aria-controls')).hidden = !(
+                isThisToggle && willExpand
+              );
+            }
+          });
+        }
+      }
+
+      function describeAvailability(missionCabin) {
+        if (missionCabin.availableUnits === 0) {
+          return 'Sold out';
+        }
+        return missionCabin.availableUnits === 1
+          ? 'Last one'
+          : `${missionCabin.availableUnits} left`;
+      }
+
+      function buildCabinChoice() {
+        const fieldset = document.querySelector('[data-cabin-choice]');
+        const notice = document.querySelector('[data-cabin-notice]');
+        for (const missionCabin of missionCabins) {
+          const room = findRoomByCabin(missionCabin.cabinId);
+          const isSoldOut = missionCabin.availableUnits === 0;
+          const option = createElement(
+            'label',
+            isSoldOut ? 'cabin-option cabin-option--sold-out' : 'cabin-option',
+          );
+          const input = createElement('input', 'cabin-option__input');
+          input.type = 'radio';
+          input.name = 'cabin';
+          input.value = missionCabin.cabinId;
+          input.disabled = isSoldOut;
+          input.checked = missionCabin.cabinId === reservationState.cabinId;
+          input.addEventListener('change', () => {
+            reservationState.cabinId = missionCabin.cabinId;
+            notice.hidden = true;
+          });
+          const name = createElement('span', 'cabin-option__name', room.name);
+          name.append(createElement('span', 'cabin-option__detail', room.kind));
+          const availability = createElement(
+            'span',
+            'cabin-option__availability',
+            isSoldOut
+              ? `Sold out. Free on ${missionCabin.nextAvailableDeparture}`
+              : describeAvailability(missionCabin),
+          );
+          option.append(input, name, availability);
+          fieldset.insertBefore(option, notice);
+        }
+      }
+
+      function chooseCabin(cabinId) {
+        const missionCabin = missionCabins.find((candidate) => candidate.cabinId === cabinId);
+        const room = findRoomByCabin(cabinId);
+        const notice = document.querySelector('[data-cabin-notice]');
+        if (missionCabin.availableUnits === 0) {
+          notice.textContent = `${room.name} is sold out on 20 June. It is free on ${missionCabin.nextAvailableDeparture}, or choose another cabin for this mission.`;
+          notice.hidden = false;
+          return;
+        }
+        notice.hidden = true;
+        reservationState.cabinId = cabinId;
+        document.querySelector(`.cabin-option__input[value="${cabinId}"]`).checked = true;
+      }
+
+      const guestFieldRules = {
+        fullName: (value) => value.trim().split(/\s+/).length >= 2,
+        email: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()),
+        phone: (value) => value.trim() === '' || /^\+[\d\s().-]{7,}$/.test(value.trim()),
+        training: (value) => value === true,
+      };
+
+      function startReservation() {
+        const form = document.querySelector('[data-reservation-form]');
+        const fields = document.querySelector('[data-reservation-fields]');
+        const submitButton = document.querySelector('[data-reservation-submit]');
+        const submitLabel = document.querySelector('[data-reservation-submit-label]');
+        const status = document.querySelector('[data-reservation-status]');
+        const held = document.querySelector('[data-reservation-held]');
+        const heldTitle = document.querySelector('[data-reservation-held-title]');
+        const heldText = document.querySelector('[data-reservation-held-text]');
+        const editButton = document.querySelector('[data-reservation-edit]');
+        const SIMULATED_REQUEST_MILLISECONDS = 1800;
+        let hasTriedToSubmit = false;
+
+        function readValue(input) {
+          return input.type === 'checkbox' ? input.checked : input.value;
+        }
+
+        function validateField(fieldName) {
+          const field = form.querySelector(`[data-field="${fieldName}"]`);
+          const input = field.querySelector('input');
+          const isValid = guestFieldRules[fieldName](readValue(input));
+          field.classList.toggle('field--invalid', !isValid);
+          input.setAttribute('aria-invalid', String(!isValid));
+          return isValid;
+        }
+
+        for (const fieldName of Object.keys(guestFieldRules)) {
+          const input = form.querySelector(`[data-field="${fieldName}"] input`);
+          input.addEventListener('blur', () => {
+            if (hasTriedToSubmit || (input.type !== 'checkbox' && input.value !== '')) {
+              validateField(fieldName);
+            }
+          });
+          input.addEventListener('input', () => {
+            if (input.getAttribute('aria-invalid') === 'true') {
+              validateField(fieldName);
+            }
+          });
+        }
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          if (submitButton.getAttribute('aria-disabled') === 'true') {
+            return;
+          }
+          hasTriedToSubmit = true;
+          const invalidFieldNames = Object.keys(guestFieldRules).filter(
+            (fieldName) => !validateField(fieldName),
+          );
+          if (invalidFieldNames.length > 0) {
+            form.querySelector(`[data-field="${invalidFieldNames[0]}"] input`).focus();
+            return;
+          }
+
+          const room = findRoomByCabin(reservationState.cabinId);
+          const guestEmail = form.elements.email.value.trim();
+          fields.disabled = true;
+          submitButton.classList.replace('button--primary', 'button--loading');
+          submitButton.setAttribute('aria-disabled', 'true');
+          submitLabel.textContent = `Holding ${room.name}…`;
+          status.textContent = `Holding ${room.name} for you.`;
+
+          window.setTimeout(() => {
+            fields.disabled = false;
+            submitButton.classList.replace('button--loading', 'button--primary');
+            submitButton.removeAttribute('aria-disabled');
+            submitLabel.textContent = 'Hold my cabin';
+            status.textContent = '';
+            heldTitle.textContent = `${room.name} is held for you.`;
+            heldText.textContent = `We have written to ${guestEmail}. Our flight surgeon will call within three working days. Nothing is charged until you confirm in step four.`;
+            form.hidden = true;
+            held.hidden = false;
+            heldTitle.focus();
+          }, SIMULATED_REQUEST_MILLISECONDS);
+        });
+
+        editButton.addEventListener('click', () => {
+          held.hidden = true;
+          form.hidden = false;
+          form.elements.fullName.focus();
+        });
+      }
+
+      function startReveals() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px' },
+        );
+        for (const element of document.querySelectorAll('.reveal')) {
+          observer.observe(element);
+        }
+      }
+
+      buildTallies();
+      buildCabinChoice();
+      startHero();
+      startJourney();
+      startStation();
+      startMissionTiers();
+      startReservation();
+      startReveals();
+    </script>
+  </body>
+</html>
