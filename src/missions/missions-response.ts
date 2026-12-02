@@ -1,23 +1,16 @@
-import { logServerError } from '@/logging/log-server-error';
+import { internalErrorResponse, jsonResponse } from '@/api/api-response';
 import type { MissionAvailability } from './list-missions';
-
-const headers = { 'Cache-Control': 'no-store' };
 
 export async function createMissionsResponse(
   queryMissions: () => Promise<MissionAvailability[]>,
 ): Promise<Response> {
   try {
-    return Response.json({ missions: await queryMissions() }, { headers });
+    return jsonResponse({ missions: await queryMissions() });
   } catch (error) {
-    logServerError('Failed to load missions', error);
-    return Response.json(
-      {
-        error: {
-          code: 'internal_error',
-          message: 'Missions are unavailable right now. Please try again in a moment.',
-        },
-      },
-      { status: 500, headers },
+    return internalErrorResponse(
+      'Failed to load missions',
+      error,
+      'Missions are unavailable right now. Please try again in a moment.',
     );
   }
 }
