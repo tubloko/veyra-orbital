@@ -26,7 +26,7 @@ export function choosePixelRatio({ devicePixelRatio, viewportWidth }: PixelRatio
   return Math.min(devicePixelRatio, isCompactViewport(viewportWidth) ? 1.5 : 2);
 }
 
-export function chooseRenderSize({
+function chooseRenderSize({
   displayWidth,
   displayHeight,
   devicePixelRatio,
