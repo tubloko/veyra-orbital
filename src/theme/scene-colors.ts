@@ -46,3 +46,9 @@ export const stationMaterials = {
   windowLightCentre: '#ffe2b0',
   windowLightEdge: '#3a1c06',
 } as const;
+
+export const stationEnvironment = {
+  earth: '#304b6f',
+  limb: '#89b3ff',
+  limbGlow: '#ffc47c',
+} as const;

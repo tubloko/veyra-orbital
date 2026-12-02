@@ -18,7 +18,7 @@ const compactViewportWidth = 768;
 const compactOctaveCount = 4;
 const fullOctaveCount = 5;
 
-function isCompactViewport(viewportWidth: number): boolean {
+export function isCompactViewport(viewportWidth: number): boolean {
   return viewportWidth < compactViewportWidth;
 }
 
