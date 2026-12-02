@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Each PGlite database takes about two seconds to start, and several times that under CPU load.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });
