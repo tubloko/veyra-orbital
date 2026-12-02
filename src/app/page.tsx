@@ -1,5 +1,6 @@
 import { SiteHeader } from '@/components/site-header';
 import { mainContentId } from '@/config/navigation';
+import { Faq } from '@/sections/faq/faq';
 import { Hero } from '@/sections/hero/hero';
 import { Missions } from '@/sections/missions/missions';
 import { StationRows } from '@/sections/station-rows/station-rows';
@@ -15,6 +16,9 @@ export default function HomePage() {
         </div>
         <div className="mt-section-gap">
           <Missions />
+        </div>
+        <div className="mt-section-gap">
+          <Faq />
         </div>
       </main>
     </>
