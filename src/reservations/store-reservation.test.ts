@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Database } from '@/db/client';
 import { createTestDatabase } from '@/db/create-test-database';
@@ -180,5 +180,25 @@ describe('storeReservation', () => {
         email: 'ada@example.com',
       }),
     ).rejects.toThrow();
+  });
+  it('limits lock waiting and total transaction time while storing', async () => {
+    await database.execute(
+      sql`create table observed_limits (lock_timeout text, transaction_timeout text)`,
+    );
+    await database.execute(sql`
+      create function observe_limits() returns trigger language plpgsql as $$
+      begin
+        insert into observed_limits
+        values (current_setting('lock_timeout'), current_setting('transaction_timeout'));
+        return new;
+      end $$`);
+    await database.execute(
+      sql`create trigger observe_limits before insert on reservations for each row execute function observe_limits()`,
+    );
+
+    await storeReservation(database, createDetails());
+
+    const observed = await database.execute(sql`select * from observed_limits`);
+    expect(observed.rows).toEqual([{ lock_timeout: '5s', transaction_timeout: '8s' }]);
   });
 });

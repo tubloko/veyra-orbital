@@ -46,6 +46,9 @@ export async function storeReservation(
   try {
     return await database.transaction(async (transaction) => {
       await transaction.execute(sql`set local lock_timeout = '5s'`);
+      // The client query timeout cannot stop a stuck transaction: its rollback would time out too and
+      // the connection would return to the pool with the insert still open.
+      await transaction.execute(sql`set local transaction_timeout = '8s'`);
 
       const [mission] = await transaction
         .select({ cabinId: missionCabinsTable.cabinId })
