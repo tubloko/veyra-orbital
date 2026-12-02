@@ -4,6 +4,7 @@ import type { ThreeElements } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { CylinderGeometry, EdgesGeometry, Quaternion, Vector3, type Material } from 'three';
 import type { StationRoomId } from '@/config/station-rooms';
+import { nodePositions, solarWing } from './station-dimensions';
 import type { StationMaterialSet } from './station-materials';
 
 type Triple = readonly [number, number, number];
@@ -43,7 +44,6 @@ const modules = {
   wake: { axis: [-1, 0, 0], center: [-4.55, 0, 0], length: 2.2, radius: 0.56, window: 0.3 },
 } as const;
 
-const nodePositions = [-2.55, 2.55] as const;
 const wakeOffsets = [-0.6, 0.6] as const;
 const upAxis = new Vector3(0, 1, 0);
 const roundSegments = 64;
@@ -195,17 +195,23 @@ function Capsule({ hull, materials }: { hull: Material; materials: StationMateri
 function SolarWings({ materials }: { materials: StationMaterialSet }) {
   return nodePositions.flatMap((nodeX) =>
     [1, -1].map((side) => (
-      <group key={`${nodeX}:${side}`} position-x={nodeX} rotation-z={1.5}>
-        <Part material={materials.darkMetal} rotation-x={Math.PI / 2} position-z={side * 4.7}>
-          <cylinderGeometry args={[0.06, 0.06, 7.6, 12]} />
+      <group key={`${nodeX}:${side}`} position-x={nodeX} rotation-z={solarWing.tilt}>
+        <Part
+          material={materials.darkMetal}
+          rotation-x={Math.PI / 2}
+          position-z={side * solarWing.mastOffset}
+        >
+          <cylinderGeometry args={[0.06, 0.06, solarWing.mastLength, 12]} />
         </Part>
         {[1, -1].map((blanketSide) => (
           <Part
             key={blanketSide}
             material={materials.solarArray}
-            position={[blanketSide * 0.56, 0, side * 5.3]}
+            position={[blanketSide * solarWing.blanketOffset, 0, side * solarWing.blanketCentre]}
           >
-            <boxGeometry args={[0.95, 0.03, 6.2]} />
+            <boxGeometry
+              args={[solarWing.blanketWidth, solarWing.blanketThickness, solarWing.blanketLength]}
+            />
           </Part>
         ))}
       </group>

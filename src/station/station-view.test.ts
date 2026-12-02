@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { stationRadius } from './station-dimensions';
 import {
   describeCameraTarget,
   easingAmount,
@@ -14,14 +15,14 @@ const degreesToRadians = Math.PI / 180;
 describe('fitCameraDistance', () => {
   it('fits the radius into the vertical field of view of a wide frame', () => {
     const distance = fitCameraDistance({ aspectRatio: 2, verticalFieldOfViewDegrees: 22 });
-    expect(distance * Math.sin(11 * degreesToRadians)).toBeCloseTo(8.2);
+    expect(distance * Math.sin(11 * degreesToRadians)).toBeCloseTo(stationRadius);
   });
 
   it('fits the radius into the horizontal field of view of a tall frame', () => {
     const aspectRatio = 0.5;
     const horizontalHalfAngle = Math.atan(Math.tan(11 * degreesToRadians) * aspectRatio);
     const distance = fitCameraDistance({ aspectRatio, verticalFieldOfViewDegrees: 22 });
-    expect(distance * Math.sin(horizontalHalfAngle)).toBeCloseTo(8.2);
+    expect(distance * Math.sin(horizontalHalfAngle)).toBeCloseTo(stationRadius);
   });
 });
 

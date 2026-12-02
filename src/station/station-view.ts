@@ -1,5 +1,6 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 import { stationMotion } from '@/theme/scene-motion';
+import { stationRadius } from './station-dimensions';
 
 type Framing = {
   aspectRatio: number;
@@ -17,7 +18,6 @@ export type CameraTarget = {
 };
 
 export const stationFieldOfViewDegrees = 22;
-const stationRadius = 8.2;
 const chosenRoomDistanceShare = 0.78;
 const panelShiftShare = 0.3;
 const panelBesideModelWidth = 1024;
