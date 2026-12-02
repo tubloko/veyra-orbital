@@ -85,6 +85,8 @@
   --spacing-arrow: 1rem;
 
   --container-measure: 31em;
+  --container-header: 68rem;
+  --underline-offset-link: 0.4em;
 
   --radius-pill: 999px;
   --radius-circle: 50%;
@@ -118,6 +120,14 @@
     to {
       transform: scaleX(1);
     }
+  }
+}
+
+@utility transition-hover {
+  :where(.motion-full) & {
+    transition-property: color, background-color, border-color, text-decoration-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
   }
 }
 

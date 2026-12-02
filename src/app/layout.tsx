@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { SkipLink } from '@/components/skip-link';
 import { motionPreferenceScript } from '@/motion/motion-preference-script';
 import { fontVariableClassNames } from '@/theme/fonts';
 import './globals.css';
@@ -19,7 +20,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionPreferenceScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <SkipLink />
+        {children}
+      </body>
     </html>
   );
 }
