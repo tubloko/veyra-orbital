@@ -59,3 +59,7 @@ The first review noted that phones without high-precision fragment shaders could
 ### A number nobody checked (task 09)
 
 The design agent wrote that a charter takes "all four cabins and all seven places", shown as `112 × 7`. The cabins it had defined itself hold one, one, two and two guests: six. The implementing agent copied the copy faithfully. The reviewing agent, asked to read the page as a sceptical buyer, added the berths up and caught it. The direction and the page now say six.
+
+### Fixed for one angle, broken for another (task 07)
+
+The first review found that a vertical swipe over the 3D station on a phone tilted it and stopped its idle drift. The fix ignored vertical movement and counted only sideways travel, and the implementing agent verified it with a straight vertical swipe. The second review tried diagonal thumb scrolls, which is how people actually scroll: at about 27° off vertical, the few pointer events Chrome sends before it scrolls already contained more than the 6 px sideways threshold. The final rule starts a touch drag only when sideways movement dominates. Testing one idealised gesture was not enough.
