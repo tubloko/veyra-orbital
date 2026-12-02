@@ -37,7 +37,7 @@ export function FieldFrame({
         {children}
         <span
           aria-hidden="true"
-          className="h-0.5 absolute inset-x-0 bottom-0 origin-left scale-x-0 bg-amber group-focus-within/field:scale-x-100 group-data-[invalid=true]/field:scale-x-100 group-data-[invalid=true]/field:bg-ember motion-full:transition-transform motion-full:duration-base motion-full:ease-out"
+          className="absolute inset-x-0 bottom-0 h-underline origin-left scale-x-0 bg-amber group-focus-within/field:scale-x-100 group-data-[invalid=true]/field:scale-x-100 group-data-[invalid=true]/field:bg-ember motion-full:transition-transform motion-full:duration-base motion-full:ease-out"
         />
       </div>
       {error === undefined ? (
