@@ -121,4 +121,6 @@ No code in this repository was typed by hand. The author's work was directing an
 - signing in to Neon and Vercel, so that credentials never passed through the conversation
 - reading the results and the live site, and deciding what to submit
 
+The walkthrough video was also made by Claude: a Playwright script in `video/` records the site and the code view against a throwaway database and adds the captions, and ffmpeg assembles the result. Running `pnpm video` reproduces it.
+
 Every decision that changed the approved design is recorded in the specs: the station-row stills (spec 04 and 09), the six-guest charter (direction and spec 09), and the framing radius of the station (spec 07 review).
