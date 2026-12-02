@@ -105,12 +105,20 @@
   --spacing-row: 3.75rem;
   --spacing-underline: 2px;
   --spacing-hero-top: clamp(6rem, 17svh, 13rem);
+  --spacing-station-stage: min(96svh, 62rem);
+  --spacing-station-viewport: 82svh;
+  --spacing-station-window: clamp(9rem, 38vw, 12rem);
+  --spacing-station-window-ring: 6px;
 
   --container-measure: 31em;
   --container-header: 68rem;
   --container-form: 38rem;
   --container-summary: 26rem;
   --container-hero: 60rem;
+  --container-room-list: 15rem;
+  --container-room-panel: min(26rem, 30vw);
+  --container-station-scrim: 34rem;
+  --container-station-panel-scrim: 52vw;
   --underline-offset-link: 0.4em;
 
   --radius-pill: 999px;
