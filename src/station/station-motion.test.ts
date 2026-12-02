@@ -59,6 +59,16 @@ describe('advanceStationMotion', () => {
     expect(motion.orientation.equals(before)).toBe(true);
   });
 
+  it('waits for the approach to end before it starts to drift', () => {
+    const motion = createMotion({ isReducedMotion: false });
+    motion.approach = 0.6;
+    const before = motion.orientation.clone();
+    expect(advanceStationMotion(motion, frameSeconds, cameraTarget)).toBe(false);
+    expect(motion.orientation.equals(before)).toBe(true);
+    motion.approach = 1;
+    expect(advanceStationMotion(motion, frameSeconds, cameraTarget)).toBe(true);
+  });
+
   it('keeps moving while a drag is held, even when the pointer is still', () => {
     const motion = createMotion({ isReducedMotion: true });
     motion.isDragging = true;

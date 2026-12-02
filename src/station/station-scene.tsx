@@ -8,6 +8,8 @@ import { StationEnvironment } from './station-environment';
 import { StationLights } from './station-lights';
 import { chooseStationQuality } from './station-quality';
 import { StationRig } from './station-rig';
+
+export { prepareStationParts } from './station-rig';
 import { stationFieldOfViewDegrees } from './station-view';
 import { useViewportWidth } from './use-viewport-width';
 
@@ -19,11 +21,16 @@ type StationSceneProps = {
   onFirstFrame: () => void;
 };
 
-const cameraSettings = { fov: stationFieldOfViewDegrees, near: 1, far: 400 };
+// Far enough to see the station from the start of the approach, 2 kilometres out.
+const cameraSettings = { fov: stationFieldOfViewDegrees, near: 1, far: 1000 };
 // Measuring on scroll would update the canvas position and draw a frame on every scroll of the page.
 const measureOnResizeOnly = { scroll: false };
 
-/* Renders only when something changes, so a still station costs nothing. */
+/*
+ * Renders only when something changes, so a still station costs nothing. The canvas is created
+ * while the stage scrolls into view, so its work is spread over frames: the renderer first, the
+ * model a frame later, and its shaders compiled in parallel before it is shown.
+ */
 export function StationScene({
   viewport,
   chosenRoomId,
@@ -33,6 +40,7 @@ export function StationScene({
 }: StationSceneProps) {
   const viewportWidth = useViewportWidth();
   const [hasSlowFrame, setHasSlowFrame] = useState(false);
+  const [isRendererReady, setIsRendererReady] = useState(false);
   const quality = chooseStationQuality({ viewportWidth, hasSlowFrame });
   const isFullQuality = quality === 'full';
 
@@ -43,17 +51,22 @@ export function StationScene({
       shadows={isFullQuality ? 'percentage' : false}
       camera={cameraSettings}
       resize={measureOnResizeOnly}
+      onCreated={() => requestAnimationFrame(() => setIsRendererReady(true))}
     >
       <StationLights castsShadows={isFullQuality} />
-      {isFullQuality ? <StationEnvironment /> : null}
-      <StationRig
-        viewport={viewport}
-        chosenRoomId={chosenRoomId}
-        isReducedMotion={isReducedMotion}
-        onRoomChosen={onRoomChosen}
-        onFirstFrame={onFirstFrame}
-        onSlowFrame={() => setHasSlowFrame(true)}
-      />
+      {isRendererReady ? (
+        <>
+          {isFullQuality ? <StationEnvironment /> : null}
+          <StationRig
+            viewport={viewport}
+            chosenRoomId={chosenRoomId}
+            isReducedMotion={isReducedMotion}
+            onRoomChosen={onRoomChosen}
+            onFirstFrame={onFirstFrame}
+            onSlowFrame={() => setHasSlowFrame(true)}
+          />
+        </>
+      ) : null}
     </Canvas>
   );
 }

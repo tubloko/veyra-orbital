@@ -29,6 +29,8 @@ export type StationMotion = {
   hasVisitorTurned: boolean;
   isDragging: boolean;
   isReducedMotion: boolean;
+  // How far the scroll-linked approach has come, from 0 to 1. The station waits until it is 1.
+  approach: number;
 };
 
 const hoverHighlight = 0.4;
@@ -55,6 +57,7 @@ export function createStationMotion(restingOrientation: Quaternion): StationMoti
     hasVisitorTurned: false,
     isDragging: false,
     isReducedMotion: true,
+    approach: 1,
   };
 }
 
@@ -95,7 +98,8 @@ export function advanceStationMotion(
   const amount = motion.isReducedMotion ? 1 : easingAmount(deltaSeconds);
   let isMoving = motion.isDragging;
 
-  if (!motion.isReducedMotion && !motion.hasVisitorTurned && motion.chosenRoomId === null) {
+  const isIdle = !motion.hasVisitorTurned && motion.chosenRoomId === null && motion.approach >= 1;
+  if (!motion.isReducedMotion && isIdle) {
     const drift = new Quaternion().setFromAxisAngle(
       worldVertical,
       deltaSeconds * stationMotion.idleDriftRadiansPerSecond,

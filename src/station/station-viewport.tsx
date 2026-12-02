@@ -7,6 +7,7 @@ import type { StationRoomId } from '@/config/station-rooms';
 import { HorizonFallback } from '@/horizon/horizon-fallback';
 import { HorizonStill } from '@/horizon/horizon-still';
 import { usePrefersReducedMotion } from '@/motion/use-prefers-reduced-motion';
+import { useStationSectionState, type SceneStatus } from './station-section-state';
 import { waitForHeroSunrise } from './wait-for-hero-sunrise';
 
 type StationViewportProps = {
@@ -15,8 +16,6 @@ type StationViewportProps = {
   onRoomChosen: (roomId: StationRoomId) => void;
   onStatusChange: (status: SceneStatus) => void;
 };
-
-export type SceneStatus = 'waiting' | 'loading' | 'shown' | 'unavailable';
 
 type SceneBoundaryProps = {
   onError: () => void;
@@ -58,8 +57,8 @@ function canUseWebGl2(): boolean {
  * not been scrolled and the stage is still below the fold, loading waits for the first scroll,
  * and it always waits for the hero's sunrise to end, so neither the 3D code nor the horizon still
  * behind the model competes with the hero; until then the static horizon stands in for the
- * still. The model's WebGL context is created only once the stage is on screen, so it never
- * runs beside the scenes above it.
+ * still. The model's WebGL context exists only while the section is on screen, so the page never
+ * holds it beside the scenes above, and it is ready before the stage scrolls into view.
  */
 export function StationViewport({
   chosenRoomId,
@@ -68,8 +67,8 @@ export function StationViewport({
   onStatusChange,
 }: StationViewportProps) {
   const isReducedMotion = usePrefersReducedMotion();
-  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  const [hasBeenOnScreen, setHasBeenOnScreen] = useState(false);
+  const { viewport, setViewport } = useStationSectionState();
+  const [isSectionOnScreen, setIsSectionOnScreen] = useState(false);
 
   useEffect(() => {
     if (viewport === null) {
@@ -89,7 +88,9 @@ export function StationViewport({
       }
       onStatusChange('loading');
       try {
-        await loadStationScene();
+        const { prepareStationParts } = await loadStationScene();
+        // In a task of its own, so evaluating the code and drawing the textures stay short.
+        setTimeout(prepareStationParts);
       } catch (error) {
         reportError(error);
         onStatusChange('unavailable');
@@ -127,20 +128,33 @@ export function StationViewport({
   }, [viewport, onStatusChange]);
 
   useEffect(() => {
-    if (viewport === null || hasBeenOnScreen) {
+    if (viewport === null) {
       return;
     }
+    const section = viewport.closest('section');
+    if (section === null) {
+      return;
+    }
+    let arrivalFrame = 0;
+    // Leaving releases the context at once; arriving waits a frame, by which time a scene above
+    // that was still on screen has released its own.
     const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(arrivalFrame);
       if (entry?.isIntersecting) {
-        setHasBeenOnScreen(true);
+        arrivalFrame = requestAnimationFrame(() => setIsSectionOnScreen(true));
+      } else {
+        setIsSectionOnScreen(false);
       }
     });
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, [viewport, hasBeenOnScreen]);
+    observer.observe(section);
+    return () => {
+      cancelAnimationFrame(arrivalFrame);
+      observer.disconnect();
+    };
+  }, [viewport]);
 
   const isShown = status === 'shown';
-  const hasScene = (status === 'loading' || isShown) && hasBeenOnScreen;
+  const hasScene = (status === 'loading' || isShown) && isSectionOnScreen;
 
   // The ring is drawn by a pseudo-element above the backdrop and the scrims, which would cover an
   // outline. From 1024 px the stage reaches up behind the header, so the ring starts below it.
