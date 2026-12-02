@@ -1,18 +1,18 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Tally } from '@/components/tally';
 import { journeyCopy } from '@/config/journey';
 import type { HorizonFrame } from '@/horizon/horizon-canvas';
 import { HorizonStill } from '@/horizon/horizon-still';
 import { describeJourneyHorizon, mapJourneyProgress } from '@/horizon/journey-mapping';
 import { usePrefersReducedMotion } from '@/motion/use-prefers-reduced-motion';
+import { chooseCoverStill } from './cover-still';
 import { JourneyHorizon } from './journey-horizon';
 import { measurePinnedElements, type PinnedScroll } from './pinned-scroll';
 import { useExclusiveCanvas } from './use-exclusive-canvas';
 import { usePinnedScroll } from './use-pinned-scroll';
-
-const orbitStillFromProgress = 0.5;
 
 const stageClassName =
   'grid max-w-journey-stage gap-lg [--caption-visibility:0] first:[--caption-visibility:1] motion-full:absolute motion-full:top-0 motion-full:left-0 motion-full:block motion-full:max-w-journey-caption motion-full:translate-y-[calc((1_-_var(--caption-visibility))_*_var(--distance-caption))] motion-full:opacity-(--caption-visibility) motion-full:will-change-[opacity,translate]';
@@ -30,7 +30,7 @@ export function Journey() {
   const altitudeRef = useRef<HTMLSpanElement>(null);
   const climbRef = useRef<HTMLSpanElement>(null);
   const stageRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const [isAtOrbit, setIsAtOrbit] = useState(false);
+  const [coverStill, setCoverStill] = useState(chooseCoverStill(0));
   const [isFirstSunriseLit, setIsFirstSunriseLit] = useState(false);
   const { isCanvasMounted, followScene } = useExclusiveCanvas();
 
@@ -44,7 +44,11 @@ export function Journey() {
       const visibility = position.captionVisibility[stageIndex] ?? 0;
       stage?.style.setProperty('--caption-visibility', String(visibility));
     });
-    setIsAtOrbit(scroll.progress >= orbitStillFromProgress);
+    const nearestStill = chooseCoverStill(position.climb);
+    if (nearestStill !== coverStill) {
+      // Shown in this frame, which may be the one before the live canvas draws.
+      flushSync(() => setCoverStill(nearestStill));
+    }
     setIsFirstSunriseLit(position.isFirstSunriseLit);
     followScene(scroll.isSceneAlone);
   });
@@ -75,7 +79,7 @@ export function Journey() {
       >
         <JourneyHorizon
           isLive={!prefersReducedMotion && isCanvasMounted}
-          isAtOrbit={isAtOrbit}
+          coverStill={coverStill}
           describeFrame={describeFrame}
         />
         <p
