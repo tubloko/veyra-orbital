@@ -1,7 +1,7 @@
 'use client';
 
 import type { ThreeElements } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { CylinderGeometry, EdgesGeometry, Quaternion, Vector3, type Material } from 'three';
 import type { StationRoomId } from '@/config/station-rooms';
 import { nodePositions, solarWing } from './station-dimensions';
@@ -50,7 +50,7 @@ const roundSegments = 64;
 const portholeAngle = Math.PI / 2 - 0.5;
 
 /* Panels are about 2.8 units around and 1.6 along, whatever the size of the module. */
-export function hullRepeatFor(radius: number, length: number): readonly [number, number] {
+function hullRepeatFor(radius: number, length: number): readonly [number, number] {
   return [
     Math.max(1, Math.round((2 * Math.PI * radius) / 2.8)),
     Math.max(1, Math.round(length / 1.6)),
@@ -156,6 +156,13 @@ function PressureModule({
 function Cupola({ hull, materials }: { hull: Material; materials: StationMaterialSet }) {
   const glassGeometry = useMemo(() => new CylinderGeometry(1, 0.5, 0.62, 6), []);
   const frameGeometry = useMemo(() => new EdgesGeometry(glassGeometry), [glassGeometry]);
+  useEffect(
+    () => () => {
+      glassGeometry.dispose();
+      frameGeometry.dispose();
+    },
+    [glassGeometry, frameGeometry],
+  );
 
   return (
     <group position={[2.55, -1, 0]} userData={{ roomId: 'cupola' }}>
