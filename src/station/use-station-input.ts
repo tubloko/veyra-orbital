@@ -26,8 +26,8 @@ const keyTurns: Record<string, readonly [yaw: number, pitch: number]> = {
  * pointer, a mouse over a room highlights it, and arrow keys turn it while the viewport has
  * focus. Vertical movement of a touch belongs to the page, which scrolls through
  * `touch-action: pan-y`; Chrome still sends a few pointer moves before it cancels the pointer,
- * so a touch becomes a drag only once it is far enough sideways from where it started, and
- * then turns the station around the vertical alone.
+ * so a touch becomes a drag only once it is further sideways than vertically from where it
+ * started, and far enough sideways, and then turns the station around the vertical alone.
  */
 export function useStationInput({
   viewport,
@@ -42,7 +42,15 @@ export function useStationInput({
 
   useEffect(() => {
     const motion = motionRef.current;
-    const drag = { pointerId: -1, isTouch: false, startX: 0, lastX: 0, lastY: 0, travelled: 0 };
+    const drag = {
+      pointerId: -1,
+      isTouch: false,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      travelled: 0,
+    };
 
     function hover(roomId: StationRoomId | null) {
       if (roomId !== motion.hoveredRoomId) {
@@ -59,6 +67,7 @@ export function useStationInput({
       drag.pointerId = event.pointerId;
       drag.isTouch = event.pointerType === 'touch';
       drag.startX = event.clientX;
+      drag.startY = event.clientY;
       drag.lastX = event.clientX;
       drag.lastY = event.clientY;
       drag.travelled = 0;
@@ -76,9 +85,14 @@ export function useStationInput({
       const deltaY = drag.isTouch ? 0 : event.clientY - drag.lastY;
       drag.lastX = event.clientX;
       drag.lastY = event.clientY;
-      drag.travelled = drag.isTouch
-        ? Math.max(drag.travelled, Math.abs(event.clientX - drag.startX))
-        : drag.travelled + Math.abs(deltaX) + Math.abs(deltaY);
+      if (drag.isTouch) {
+        const sideways = Math.abs(event.clientX - drag.startX);
+        const isMostlySideways = sideways > Math.abs(event.clientY - drag.startY);
+        drag.travelled =
+          isMostlySideways || motion.isDragging ? Math.max(drag.travelled, sideways) : 0;
+      } else {
+        drag.travelled += Math.abs(deltaX) + Math.abs(deltaY);
+      }
       if (drag.travelled <= clickTravelLimit) {
         return;
       }
