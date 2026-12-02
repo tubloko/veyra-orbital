@@ -1,3 +1,4 @@
+import { logServerError } from '@/logging/log-server-error';
 import type { MissionAvailability } from './list-missions';
 
 export async function createMissionsResponse(
@@ -6,8 +7,7 @@ export async function createMissionsResponse(
   try {
     return Response.json({ missions: await queryMissions() });
   } catch (error) {
-    // eslint-disable-next-line no-console -- the original error must reach the server log and never the visitor
-    console.error('Failed to load missions', error);
+    logServerError('Failed to load missions', error);
     return Response.json(
       {
         error: {
