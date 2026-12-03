@@ -4,6 +4,8 @@ Launch website for a fictional company that sells week-long stays on a private s
 
 **Live:** <https://veyra-orbital-kappa.vercel.app>
 
+**Walkthrough video:** <https://youtu.be/_XPBlIPLyEw>
+
 The idea is one line of light: the station circles the Earth sixteen times a day, so a week holds 112 sunrises. The only image on the site is the edge of the Earth at sunrise, drawn by a shader, and time is counted in sunrises. The approved design is in [docs/design/direction.md](docs/design/direction.md), with the prototype it came from in `docs/design/prototype/`.
 
 ## What is on the site
